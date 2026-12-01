@@ -7,7 +7,10 @@
   const I18N = {
     en: {
       brand: "Auscultation Simulator",
-      brandSub: "Heart and lung sounds · v2 · educational",
+      brandSub: "Heart and lung sounds · v3 · educational",
+      soundOn: "Sound on", soundOff: "Sound off", testSound: "Test sound",
+      cantHear: "Can't hear?",
+      cantHearBody: "Tap Test sound. Turn the volume up. On a laptop, use speakers or headphones. On an iPhone, switch off silent mode and pick the headset in Control Center. If you chose an output device that is unplugged, pick System output again.",
       artefacts: "Artefacts", pressure: "Pressure", cough: "Cough",
       clothes: "Over clothing", clinic: "Clinic noise", talking: "Patient talking", cry: "Crying child",
       digi: "Stethoscope mode", artOn: "Artefacts on",
@@ -95,11 +98,15 @@
       simLabel: "SIMULATED", realLabel: "MANIKIN · CC BY",
       listenClassic: "Playing at the usual point.",
       caseListLead: "Fictional patients. Examine them, then choose a diagnosis. You will be told why it is right or wrong.",
-      notClinical: "Not for clinical use."
+      notClinical: "Not for clinical use.",
+      aiTag: "AI-generated illustration, not a real patient"
     },
     ar: {
       brand: "محاكي الإصغاء",
-      brandSub: "أصوات القلب والرئة · الإصدار 2 · تعليمي",
+      brandSub: "أصوات القلب والرئة · الإصدار 3 · تعليمي",
+      soundOn: "الصوت يعمل", soundOff: "الصوت متوقف", testSound: "اختبر الصوت",
+      cantHear: "لا تسمع؟",
+      cantHearBody: "اضغط اختبر الصوت. ارفع مستوى الصوت. على الآيفون ألغِ وضع الصامت واختر السماعة من مركز التحكم. إذا كان مخرج الصوت جهازاً غير متصل، ارجع إلى مخرج الجهاز.",
       artefacts: "الشوائب", pressure: "الضغط", cough: "سعال",
       clothes: "فوق الملابس", clinic: "ضجيج العيادة", talking: "المريض يتكلم", cry: "طفل يبكي",
       digi: "وضع السماعة", artOn: "الشوائب مفعّلة",
@@ -187,41 +194,42 @@
       simLabel: "SIMULATED", realLabel: "MANIKIN · CC BY",
       listenClassic: "التشغيل عند الموضع المعتاد.",
       caseListLead: "مرضى خياليون. افحصهم ثم اختر التشخيص. ستظهر علة الصواب أو الخطأ.",
-      notClinical: "ليس للاستخدام السريري."
+      notClinical: "ليس للاستخدام السريري.",
+      aiTag: "رسم بالذكاء الاصطناعي، وليس مريضاً حقيقياً"
     }
   };
 
   const MANS = ["rest", "inspire", "expire", "hold", "valsalva", "squat", "stand", "leftlat", "lean"];
 
   const SITES = [
-    { id: "aortic", view: "front", kind: "heart", side: "R", zone: "", x: 156, y: 178, label: "Ao", name: "Aortic" },
-    { id: "pulmonic", view: "front", kind: "heart", side: "L", zone: "", x: 204, y: 178, label: "Pu", name: "Pulmonic" },
-    { id: "erb", view: "front", kind: "heart", side: "L", zone: "", x: 208, y: 214, label: "Er", name: "Erb's point" },
-    { id: "tricuspid", view: "front", kind: "heart", side: "L", zone: "", x: 196, y: 252, label: "Tr", name: "Tricuspid" },
-    { id: "mitral", view: "front", kind: "heart", side: "L", zone: "", x: 234, y: 286, label: "Mi", name: "Mitral (apex)" },
-    { id: "carotidR", view: "front", kind: "heart", side: "R", zone: "rad", x: 148, y: 124, label: "Ca", name: "Right carotid" },
-    { id: "carotidL", view: "front", kind: "heart", side: "L", zone: "rad", x: 212, y: 124, label: "Ca", name: "Left carotid" },
-    { id: "axilla", view: "front", kind: "heart", side: "L", zone: "rad", x: 274, y: 268, label: "Ax", name: "Left axilla" },
-    { id: "infraclav", view: "front", kind: "heart", side: "L", zone: "rad", x: 228, y: 158, label: "IC", name: "Left infraclavicular" },
-    { id: "trachea", view: "front", kind: "lung", side: "", zone: "upper", x: 180, y: 100, label: "Tk", name: "Trachea" },
-    { id: "ant_ru", view: "front", kind: "lung", side: "R", zone: "upper", x: 108, y: 196, label: "RU", name: "Right upper anterior" },
-    { id: "ant_lu", view: "front", kind: "lung", side: "L", zone: "upper", x: 252, y: 196, label: "LU", name: "Left upper anterior" },
-    { id: "ant_rm", view: "front", kind: "lung", side: "R", zone: "mid", x: 100, y: 252, label: "RM", name: "Right mid anterior" },
-    { id: "ant_lm", view: "front", kind: "lung", side: "L", zone: "mid", x: 246, y: 232, label: "LM", name: "Left mid anterior" },
-    { id: "ant_rl", view: "front", kind: "lung", side: "R", zone: "lower", x: 118, y: 322, label: "RL", name: "Right lower anterior" },
-    { id: "ant_ll", view: "front", kind: "lung", side: "L", zone: "lower", x: 244, y: 314, label: "LL", name: "Left lower anterior" },
-    { id: "lat_ru", view: "side", kind: "lung", side: "R", zone: "upper", x: 168, y: 188, label: "Up", name: "Right lateral upper" },
-    { id: "lat_rm", view: "side", kind: "lung", side: "R", zone: "mid", x: 176, y: 252, label: "Mid", name: "Right lateral mid" },
-    { id: "lat_rl", view: "side", kind: "lung", side: "R", zone: "lower", x: 184, y: 324, label: "Lo", name: "Right lateral lower" },
-    { id: "lat_lu", view: "side", kind: "lung", side: "L", zone: "upper", x: 168, y: 188, label: "Up", name: "Left lateral upper" },
-    { id: "lat_lm", view: "side", kind: "lung", side: "L", zone: "mid", x: 176, y: 252, label: "Mid", name: "Left lateral mid" },
-    { id: "lat_ll", view: "side", kind: "lung", side: "L", zone: "lower", x: 184, y: 324, label: "Lo", name: "Left lateral lower" },
-    { id: "post_ru", view: "back", kind: "lung", side: "R", zone: "upper", x: 230, y: 176, label: "RU", name: "Right upper posterior" },
-    { id: "post_lu", view: "back", kind: "lung", side: "L", zone: "upper", x: 130, y: 176, label: "LU", name: "Left upper posterior" },
-    { id: "post_rm", view: "back", kind: "lung", side: "R", zone: "mid", x: 240, y: 246, label: "RM", name: "Right mid posterior" },
-    { id: "post_lm", view: "back", kind: "lung", side: "L", zone: "mid", x: 120, y: 246, label: "LM", name: "Left mid posterior" },
-    { id: "post_rl", view: "back", kind: "lung", side: "R", zone: "lower", x: 228, y: 324, label: "RL", name: "Right lower posterior" },
-    { id: "post_ll", view: "back", kind: "lung", side: "L", zone: "lower", x: 132, y: 324, label: "LL", name: "Left lower posterior" }
+    { id: "aortic", view: "front", kind: "heart", side: "R", zone: "", x: 45, y: 33, label: "Ao", name: "Aortic" },
+    { id: "pulmonic", view: "front", kind: "heart", side: "L", zone: "", x: 55, y: 33, label: "Pu", name: "Pulmonic" },
+    { id: "erb", view: "front", kind: "heart", side: "L", zone: "", x: 56, y: 39, label: "Er", name: "Erb's point" },
+    { id: "tricuspid", view: "front", kind: "heart", side: "L", zone: "", x: 53, y: 47, label: "Tr", name: "Tricuspid" },
+    { id: "mitral", view: "front", kind: "heart", side: "L", zone: "", x: 63, y: 51, label: "Mi", name: "Mitral (apex)" },
+    { id: "carotidR", view: "front", kind: "heart", side: "R", zone: "rad", x: 42, y: 18, label: "Ca", name: "Right carotid" },
+    { id: "carotidL", view: "front", kind: "heart", side: "L", zone: "rad", x: 58, y: 18, label: "Ca", name: "Left carotid" },
+    { id: "axilla", view: "front", kind: "heart", side: "L", zone: "rad", x: 86, y: 44, label: "Ax", name: "Left axilla" },
+    { id: "infraclav", view: "front", kind: "heart", side: "L", zone: "rad", x: 61, y: 28, label: "IC", name: "Left infraclavicular" },
+    { id: "trachea", view: "front", kind: "lung", side: "", zone: "upper", x: 50, y: 13, label: "Tk", name: "Trachea" },
+    { id: "ant_ru", view: "front", kind: "lung", side: "R", zone: "upper", x: 34, y: 36, label: "RU", name: "Right upper anterior" },
+    { id: "ant_lu", view: "front", kind: "lung", side: "L", zone: "upper", x: 67, y: 36, label: "LU", name: "Left upper anterior" },
+    { id: "ant_rm", view: "front", kind: "lung", side: "R", zone: "mid", x: 30, y: 47, label: "RM", name: "Right mid anterior" },
+    { id: "ant_lm", view: "front", kind: "lung", side: "L", zone: "mid", x: 71, y: 46, label: "LM", name: "Left mid anterior" },
+    { id: "ant_rl", view: "front", kind: "lung", side: "R", zone: "lower", x: 36, y: 60, label: "RL", name: "Right lower anterior" },
+    { id: "ant_ll", view: "front", kind: "lung", side: "L", zone: "lower", x: 65, y: 58, label: "LL", name: "Left lower anterior" },
+    { id: "lat_ru", view: "front", kind: "lung", side: "R", zone: "upper", x: 14, y: 40, label: "RU", name: "Right lateral upper" },
+    { id: "lat_rm", view: "front", kind: "lung", side: "R", zone: "mid", x: 12, y: 50, label: "RM", name: "Right lateral mid" },
+    { id: "lat_rl", view: "front", kind: "lung", side: "R", zone: "lower", x: 16, y: 62, label: "RL", name: "Right lateral lower" },
+    { id: "lat_lu", view: "front", kind: "lung", side: "L", zone: "upper", x: 88, y: 40, label: "LU", name: "Left lateral upper" },
+    { id: "lat_lm", view: "front", kind: "lung", side: "L", zone: "mid", x: 90, y: 52, label: "LM", name: "Left lateral mid" },
+    { id: "lat_ll", view: "front", kind: "lung", side: "L", zone: "lower", x: 86, y: 62, label: "LL", name: "Left lateral lower" },
+    { id: "post_ru", view: "back", kind: "lung", side: "R", zone: "upper", x: 64, y: 40, label: "RU", name: "Right upper posterior" },
+    { id: "post_lu", view: "back", kind: "lung", side: "L", zone: "upper", x: 36, y: 40, label: "LU", name: "Left upper posterior" },
+    { id: "post_rm", view: "back", kind: "lung", side: "R", zone: "mid", x: 68, y: 52, label: "RM", name: "Right mid posterior" },
+    { id: "post_lm", view: "back", kind: "lung", side: "L", zone: "mid", x: 32, y: 52, label: "LM", name: "Left mid posterior" },
+    { id: "post_rl", view: "back", kind: "lung", side: "R", zone: "lower", x: 66, y: 66, label: "RL", name: "Right lower posterior" },
+    { id: "post_ll", view: "back", kind: "lung", side: "L", zone: "lower", x: 34, y: 66, label: "LL", name: "Left lower posterior" }
   ];
 
   const MUR = {
@@ -1497,13 +1505,22 @@
     const dur = Math.max(0.025, ev.dur);
     const o = ctx.createOscillator();
     o.type = "sine";
-    o.frequency.setValueAtTime(Math.max(40, ev.freq * 1.8), t);
-    o.frequency.exponentialRampToValueAtTime(Math.max(30, ev.freq * 0.55), t + dur);
+    o.frequency.setValueAtTime(Math.max(70, ev.freq * 2.2), t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(45, ev.freq * 0.7), t + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(Math.max(0.0001, ev.amp), t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(dest);
     o.start(t); o.stop(t + dur + 0.02);
+    const click = ctx.createOscillator();
+    click.type = "triangle";
+    const cf = Math.min(520, Math.max(220, ev.freq * 4.5));
+    click.frequency.setValueAtTime(cf, t);
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(Math.max(0.0001, ev.amp * 0.7), t);
+    cg.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.045, dur));
+    click.connect(cg); cg.connect(dest);
+    click.start(t); click.stop(t + 0.06);
     return o;
   }
   function playTone(ctx, dest, t, ev) {
@@ -1580,14 +1597,52 @@
       this.master = this.ctx.createGain();
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 2048;
+      this.makeup = this.ctx.createGain();
+      this.makeup.gain.value = 3.8;
+      this.speaker = this.ctx.createBiquadFilter();
+      this.speaker.type = "peaking";
+      this.speaker.frequency.value = 340;
+      this.speaker.Q.value = 0.9;
+      this.speaker.gain.value = 7;
+      this.comp = this.ctx.createDynamicsCompressor();
+      this.comp.threshold.value = -16;
+      this.comp.knee.value = 18;
+      this.comp.ratio.value = 5;
+      this.comp.attack.value = 0.003;
+      this.comp.release.value = 0.18;
       this.soundBus.connect(this.bellF);
       this.bellF.connect(this.bodyF);
-      this.bodyF.connect(this.master);
+      this.bodyF.connect(this.speaker);
+      this.speaker.connect(this.makeup);
+      this.makeup.connect(this.comp);
+      this.comp.connect(this.master);
       this.master.connect(this.analyser);
-      this.analyser.connect(this.ctx.destination);
-      this.master.gain.value = state.vol;
+      this.master.gain.value = Math.max(0.85, state.vol);
       this.bed();
       this.applyFilters();
+      this.ensureOut();
+    },
+    ensureOut: function () {
+      if (!this.ctx || this.el) return;
+      this.stream = this.ctx.createMediaStreamDestination();
+      this.analyser.connect(this.stream);
+      this.el = document.createElement("audio");
+      this.el.setAttribute("playsinline", "");
+      this.el.setAttribute("webkit-playsinline", "true");
+      this.el.preload = "auto";
+      this.el.srcObject = this.stream.stream;
+      this.el.volume = 1;
+      document.body.appendChild(this.el);
+    },
+    arm: function () {
+      this.ensure();
+      if (!this.ctx) return;
+      try { this.ctx.resume(); } catch (e) {}
+      this.ensureOut();
+      if (this.el) {
+        const p = this.el.play();
+        if (p && p.catch) p.catch(function () {});
+      }
     },
     bed: function () {
       const g = function (freq, type) {
@@ -1670,10 +1725,8 @@
       } else this.key = key;
     },
     start: function () {
-      this.ensure();
+      this.arm();
       if (!this.ctx) return;
-      const self = this;
-      this.ctx.resume().then(function () {}, function () {});
       this.playing = true;
       state.playing = true;
       this.restart();
@@ -1754,31 +1807,19 @@
     },
     setSink: function (id) {
       const self = this;
-      this.ensure();
-      if (!this.ctx) return Promise.reject(new Error("noaudio"));
-      if (typeof this.ctx.setSinkId === "function") {
-        this.routeElement(false);
-        return this.ctx.setSinkId(id || "");
+      this.arm();
+      if (!this.el || typeof this.el.setSinkId !== "function") {
+        if (!id) return Promise.resolve();
+        return Promise.reject(new Error("unsupported"));
       }
-      if (!id) { this.routeElement(false); return Promise.resolve(); }
-      if (!window.HTMLMediaElement || !HTMLMediaElement.prototype.setSinkId) return Promise.reject(new Error("unsupported"));
-      if (!this.el) this.el = new Audio();
-      this.routeElement(true);
-      return this.el.setSinkId(id).then(function () { return self.el.play(); });
-    },
-    routeElement: function (on) {
-      if (!this.analyser) return;
-      this.analyser.disconnect();
-      if (on) {
-        if (!this.stream) {
-          this.stream = this.ctx.createMediaStreamDestination();
-          this.el.srcObject = this.stream.stream;
-        }
-        this.analyser.connect(this.stream);
-      } else {
-        this.analyser.connect(this.ctx.destination);
-        if (this.el) { try { this.el.pause(); } catch (e) {} }
-      }
+      return this.el.setSinkId(id || "").then(function () {
+        return self.el.play();
+      }).catch(function (err) {
+        try { self.el.setSinkId(""); } catch (e) {}
+        const sel = document.getElementById("sink");
+        if (sel) sel.value = "";
+        throw err;
+      });
     }
   };
 
@@ -1825,8 +1866,7 @@
   }
   function syncViewButtons() {
     $("viewSeg").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.view === state.view); });
-    $("latSeg").hidden = state.view !== "side";
-    $("latSeg").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.latside === state.latSide); });
+    if ($("latSeg")) $("latSeg").hidden = true;
   }
   function syncSource() {
     $("srcSeg").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.src === state.source); });
@@ -1893,53 +1933,68 @@
   }
   function visibleSites() { return SITES.filter(siteVisible); }
 
+  function pieceAnchor() {
+    const s = siteById(state.site);
+    if (s && siteVisible(s)) return { x: s.x, y: s.y, placed: true };
+    return { x: 50, y: 93, placed: false };
+  }
   function buildBody() {
-    const svg = $("body");
-    const parts = [];
-    parts.push('<ellipse class="skin" cx="180" cy="46" rx="28" ry="32"/>');
-    parts.push('<path class="skin" d="M160 74 h40 l10 48 h-60 z"/>');
-    if (state.view === "side") {
-      parts.push('<path class="skin" d="M180 120 C120 130 90 190 86 250 C82 330 110 410 150 470 L230 470 C250 400 268 330 262 250 C256 180 230 130 180 120 Z"/>');
-      parts.push('<path class="guide" d="M120 200 C150 230 150 300 130 360"/>');
-      parts.push('<text class="lab" x="96" y="168">Ant</text><text class="lab" x="236" y="168">Post</text>');
-    } else {
-      parts.push('<path class="skin" d="M180 112 C128 116 78 156 64 204 L54 270 C62 348 96 430 130 478 L230 478 C264 430 298 348 306 270 L296 204 C282 156 232 116 180 112 Z"/>');
-      parts.push('<path class="guide" d="M180 140 V300"/>');
-      parts.push('<path class="guide" d="M110 168 C150 188 210 188 250 168"/>');
-      if (state.view === "back") {
-        parts.push('<ellipse class="guide" cx="130" cy="210" rx="36" ry="52"/>');
-        parts.push('<ellipse class="guide" cx="230" cy="210" rx="36" ry="52"/>');
-        parts.push('<text class="lab" x="70" y="160">L</text><text class="lab" x="278" y="160">R</text>');
-      } else {
-        parts.push('<text class="lab" x="70" y="160">R</text><text class="lab" x="278" y="160">L</text>');
-      }
+    const img = $("patientImg");
+    const box = $("hotspots");
+    if (!img || !box) return;
+    const back = state.view === "back";
+    const src = back ? "patient-back.jpg" : "patient-front.jpg";
+    if (img.getAttribute("src") !== src) img.src = src;
+    img.alt = back ? "Posterior chest" : "Anterior chest";
+    box.innerHTML = "";
+    box.hidden = !state.labels;
+    if (state.labels) {
+      visibleSites().forEach(function (s) {
+        const b = document.createElement("button");
+        b.type = "button";
+        const kind = s.zone === "rad" ? "rad" : s.kind === "lung" ? "lung" : "heart";
+        b.className = "hot " + kind + (s.id === state.site ? " on" : "") + (state.visited.has(s.id) && state.caseId ? " visited" : "");
+        b.style.left = s.x + "%";
+        b.style.top = s.y + "%";
+        b.dataset.site = s.id;
+        b.title = s.name;
+        const lab = document.createElement("span");
+        lab.textContent = s.label;
+        b.appendChild(lab);
+        box.appendChild(b);
+      });
     }
-    visibleSites().forEach(function (s) {
-      const cls = s.zone === "rad" ? "pt pt-rad" : s.kind === "lung" ? "pt pt-lung" : "pt pt-heart";
-      const on = s.id === state.site ? " on" : "";
-      const vis = state.visited.has(s.id) && state.caseId ? " visited" : "";
-      parts.push('<circle class="' + cls + on + vis + '" cx="' + s.x + '" cy="' + s.y + '" r="15" data-site="' + s.id + '"/>');
-      if (state.labels) parts.push('<text class="lab" x="' + (s.x + 16) + '" y="' + (s.y + 4) + '">' + esc(s.label) + "</text>");
-    });
-    const dock = !siteById(state.site) || !siteVisible(siteById(state.site));
-    let px = 180, py = 530;
-    if (!dock) { px = siteById(state.site).x; py = siteById(state.site).y; }
-    parts.push('<circle class="dock" cx="180" cy="530" r="26"/>');
-    const hole = state.piece === "bell" ? "piece-hole bell" : "piece-hole";
-    parts.push('<g id="piece" transform="translate(' + px + ',' + py + ')"><path class="tube" d="M0 -16 v-18"/><circle class="piece-ring" r="16"/><circle class="' + hole + '" r="8"/></g>');
-    svg.innerHTML = parts.join("");
+    placePiece();
     syncViewButtons();
     updateOrient();
   }
+  function placePiece() {
+    const piece = $("piece");
+    const path = $("tubePath");
+    if (!piece) return;
+    const a = pieceAnchor();
+    piece.style.left = a.x + "%";
+    piece.style.top = a.y + "%";
+    piece.classList.toggle("placed", a.placed);
+    if (path) {
+      const y0 = Math.max(2, a.y - 7);
+      const d = a.placed
+        ? "M " + a.x + " " + y0 + " C " + Math.min(96, a.x + 22) + " " + Math.max(4, y0 - 14) + ", 100 10, 108 6"
+        : "M " + a.x + " " + y0 + " C 78 88, 100 78, 108 70";
+      path.setAttribute("d", d);
+    }
+  }
 
   let drag = null;
-  function svgPoint(e) {
-    const svg = $("body");
-    const pt = svg.createSVGPoint();
-    pt.x = e.clientX; pt.y = e.clientY;
-    const m = svg.getScreenCTM();
-    if (!m) return { x: 0, y: 0 };
-    return pt.matrixTransform(m.inverse());
+  function imgPoint(e) {
+    const img = $("patientImg");
+    if (!img) return { x: 50, y: 50 };
+    const r = img.getBoundingClientRect();
+    if (!r.width || !r.height) return { x: 50, y: 50 };
+    return {
+      x: (e.clientX - r.left) / r.width * 100,
+      y: (e.clientY - r.top) / r.height * 100
+    };
   }
   function nearest(x, y, max) {
     let best = null, bd = max;
@@ -1949,7 +2004,7 @@
     });
     return best;
   }
-  function setSite(id) {
+  function setSite(id, fromGesture) {
     state.site = id;
     if (id) state.visited.add(id);
     if (id) {
@@ -1959,7 +2014,11 @@
     buildBody();
     syncSource();
     updateNow();
-    if (id && state.artefacts) engine.knock();
+    if (fromGesture) engine.arm();
+    if (id && fromGesture) {
+      engine.start();
+      syncPlay();
+    } else if (id && state.artefacts && state.playing) engine.knock();
     if (state.playing) engine.setParams(collect());
     else engine.p = collect();
   }
@@ -2377,6 +2436,7 @@
     $("credBody").innerHTML =
       "<h2>" + esc(t("creditsH")) + "</h2>" +
       "<p><b>SIMULATED</b> heart and lung sounds are synthesized in this browser with the Web Audio API (oscillators, filtered noise, envelopes). They are teaching sketches, not recordings of patients, and they are not for diagnosis.</p>" +
+      "<h3>Illustrations</h3><p>The anterior chest, the posterior chest, and the Lub Dub chest-piece are original AI-generated illustrations made for this simulator. They are not a real patient and not a photograph of a person. No third-party licence. The engraved mark is the Lub Dub / Lub Dup brand (lubdupksa.com).</p>" +
       "<h3>Manikin recordings reused</h3>" +
       "<p>Yasaman Torabi, Shahram Shirani, and James P. Reilly. HLS-CMDS: Heart and Lung Sounds Dataset Recorded from a Clinical Manikin using a Digital Stethoscope. A 3M Littmann CORE on a CAE Juno manikin. Licence: Creative Commons Attribution 4.0 International (CC BY 4.0). Commercial use is allowed. Attribution is required. No endorsement is implied.</p>" +
       "<p class='url'>https://zenodo.org/records/15376628</p>" +
@@ -2480,6 +2540,7 @@
     if (document.hidden) return;
     if (ts && loop.last && ts - loop.last < 32) return;
     loop.last = ts || 0;
+    syncSoundLamp();
     if (!$("player").hidden) {
       const p = engine.p || collect();
       let plan = cyclePlan(p);
@@ -2539,7 +2600,28 @@
     if (m === "compare") drawWave($("cmpCvA"), cyclePlan(paramsFor(state.cmpA)), 0, false);
     if (playerOn) pushAudio();
   }
-  function unlock() { engine.ensure(); if (engine.ctx) engine.ctx.resume(); }
+  function unlock() { engine.arm(); }
+  function playTest() {
+    engine.arm();
+    if (!engine.ctx) return;
+    const t0 = engine.ctx.currentTime + 0.03;
+    for (let i = 0; i < 4; i++) playThump(engine.ctx, engine.soundBus, t0 + i * 0.26, { dur: 0.16, amp: 1.5, freq: 120 });
+  }
+  function syncSoundLamp() {
+    const lamp = $("soundLamp");
+    if (!lamp) return;
+    const running = !!(engine.ctx && engine.ctx.state === "running" && engine.el && !engine.el.paused);
+    lamp.classList.toggle("on", running);
+    lamp.textContent = running ? t("soundOn") : t("soundOff");
+    if (!engine.analyser) return;
+    const buf = new Uint8Array(engine.analyser.fftSize);
+    engine.analyser.getByteTimeDomainData(buf);
+    let peak = 0;
+    for (let i = 0; i < buf.length; i += 8) peak = Math.max(peak, Math.abs(buf[i] - 128) / 128);
+    syncSoundLamp.hold = Math.max(peak, (syncSoundLamp.hold || 0) * 0.92);
+    const bar = $("meterBar");
+    if (bar) bar.style.width = Math.min(100, Math.round(syncSoundLamp.hold * 140)) + "%";
+  }
   let rateTimer = 0;
   function pushAudio() {
     engine.p = collect();
@@ -2555,18 +2637,23 @@
     });
     $("btnLang").onclick = function () { setLang(state.lang === "ar" ? "en" : "ar"); };
     $("splashLang").onclick = function () { setLang(state.lang === "ar" ? "en" : "ar"); };
-    $("splashGo").onclick = function () { $("splash").hidden = true; unlock(); };
+    $("splashGo").onclick = function () {
+      $("splash").hidden = true;
+      engine.arm();
+      playTest();
+    };
     $("btnPlay").onclick = function () {
-      unlock();
-      if (!siteById(state.site)) { toast(t("noSite")); return; }
+      engine.arm();
+      if (!siteById(state.site)) { toast(t("noSite")); playTest(); return; }
       if (state.playing) engine.stop(); else engine.start();
       syncPlay();
     };
+    $("btnTest").onclick = function () { playTest(); state.heardTest = true; syncSoundLamp(); };
     $("viewSeg").onclick = function (e) {
       const b = e.target.closest("[data-view]"); if (!b) return;
       state.view = b.dataset.view; buildBody(); updateNow();
     };
-    $("latSeg").onclick = function (e) {
+    if ($("latSeg")) $("latSeg").onclick = function (e) {
       const b = e.target.closest("[data-latside]"); if (!b) return;
       state.latSide = b.dataset.latside; buildBody(); updateNow();
     };
@@ -2631,38 +2718,38 @@
       pushAudio();
       setTimeout(function () { if (state.playing) pushAudio(); }, 6200);
     };
-    const svg = $("body");
-    svg.addEventListener("pointerdown", function (e) {
-      const p = svgPoint(e);
-      const piece = document.getElementById("piece");
-      let px = 180, py = 530;
-      if (piece) {
-        const tr = /translate\(([-\d.]+)[ ,]([-\d.]+)\)/.exec(piece.getAttribute("transform") || "");
-        if (tr) { px = +tr[1]; py = +tr[2]; }
-      }
-      if (Math.hypot(p.x - px, p.y - py) < 34 || nearest(p.x, p.y, 36)) {
-        drag = { id: e.pointerId };
-        svg.setPointerCapture(e.pointerId);
+    const stage = $("bodywrap");
+    stage.addEventListener("pointerdown", function (e) {
+      engine.arm();
+      const p = imgPoint(e);
+      const a = pieceAnchor();
+      const onPiece = Math.hypot(p.x - a.x, p.y - a.y) < 12;
+      const hit = e.target.closest && e.target.closest("[data-site]");
+      if (onPiece || hit || nearest(p.x, p.y, 8)) {
+        drag = { id: e.pointerId, x: p.x, y: p.y };
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
       }
     });
-    svg.addEventListener("pointermove", function (e) {
+    stage.addEventListener("pointermove", function (e) {
       if (!drag || drag.id !== e.pointerId) return;
-      const p = svgPoint(e);
-      const g = document.getElementById("piece");
-      if (g) g.setAttribute("transform", "translate(" + p.x + "," + p.y + ")");
+      const p = imgPoint(e);
+      const piece = $("piece");
+      if (piece) { piece.style.left = p.x + "%"; piece.style.top = p.y + "%"; }
       const now = Date.now();
-      if (state.artefacts && state.playing && now - (drag.last || 0) > 90) {
+      if (state.artefacts && now - (drag.last || 0) > 80) {
         drag.last = now;
+        if (!state.playing) { engine.start(); syncPlay(); }
         engine.knock();
       }
     });
-    svg.addEventListener("pointerup", function (e) {
-      if (!drag) return;
+    stage.addEventListener("pointerup", function (e) {
+      engine.arm();
+      if (!drag || drag.id !== e.pointerId) { drag = null; return; }
       drag = null;
-      const p = svgPoint(e);
-      if (Math.hypot(p.x - 180, p.y - 530) < 36) { setSite(null); return; }
-      const hit = nearest(p.x, p.y, 48);
-      if (hit) setSite(hit.id); else buildBody();
+      const p = imgPoint(e);
+      const hit = nearest(p.x, p.y, 9);
+      if (hit) setSite(hit.id, true);
+      else { setSite(null, true); }
     });
     $("qPlay").onclick = function () { playQuizSound(); };
     $("qNext").onclick = function () {

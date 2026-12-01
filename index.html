@@ -12,10 +12,10 @@
 <body>
 <header class="top">
   <div class="brand">
-    <span class="logo" aria-hidden="true"></span>
+    <img class="logo" src="logo.webp" alt="Lub Dub">
     <div>
       <b data-i="brand">Auscultation Simulator</b>
-      <small data-i="brandSub">Heart and lung sounds · v2 · educational</small>
+      <small data-i="brandSub">Heart and lung sounds · v3 · educational</small>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Modes">
@@ -29,6 +29,8 @@
     <button class="tab" data-mode="credits" data-i="tabCredits">Credits</button>
   </nav>
   <div class="tools">
+    <span id="soundLamp" class="lamp">Sound off</span>
+    <span class="meter" aria-hidden="true"><span id="meterBar"></span></span>
     <button class="tbtn" id="btnLang" type="button" title="English / العربية">ع</button>
   </div>
 </header>
@@ -40,19 +42,22 @@
         <div class="bodybar">
           <div class="seg" id="viewSeg" role="group" aria-label="View">
             <button type="button" data-view="front" class="on" data-i="front">Front</button>
-            <button type="button" data-view="side" data-i="side">Side</button>
             <button type="button" data-view="back" data-i="back">Back</button>
-          </div>
-          <div class="seg" id="latSeg" hidden>
-            <button type="button" data-latside="R" class="on" data-i="patR">Patient's right</button>
-            <button type="button" data-latside="L" data-i="patL">Patient's left</button>
           </div>
           <button type="button" class="chip on" id="btnLabels" aria-pressed="true" data-i="labels">Labels</button>
         </div>
         <p class="orient" id="orient"></p>
         <div class="bodywrap" id="bodywrap" dir="ltr">
-          <svg id="body" viewBox="0 0 360 580" role="img" aria-label="Torso auscultation map"></svg>
+          <div class="stage" id="stage">
+            <img id="patientImg" class="patient" src="patient-front.jpg" alt="Anterior chest">
+            <svg class="tube-svg" id="tubeSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path id="tubePath" d=""></path>
+            </svg>
+            <div id="hotspots"></div>
+            <img id="piece" class="chestpiece" src="chestpiece.webp" alt="Lub Dub chest piece" draggable="false">
+          </div>
         </div>
+        <p class="aitag" data-i="aiTag">AI-generated illustration, not a real patient</p>
         <div class="legend">
           <span><i class="sw h"></i><span data-i="legHeart">Heart</span></span>
           <span><i class="sw l"></i><span data-i="legLung">Lung</span></span>
@@ -83,6 +88,7 @@
         <section class="card controls">
           <div class="row">
             <button type="button" class="ab primary" id="btnPlay" data-i="play">Play</button>
+            <button type="button" class="ab" id="btnTest" data-i="testSound">Test sound</button>
             <div class="seg" id="pieceSeg">
               <button type="button" data-piece="diaphragm" class="on" data-i="diaphragm">Diaphragm</button>
               <button type="button" data-piece="bell" data-i="bell">Bell</button>
@@ -155,6 +161,10 @@
           <canvas class="wave" id="wave" width="640" height="150" aria-label="Sound waveform"></canvas>
           <div class="phasebar" id="phasebar"><span id="phasefill"></span><em id="phaselabel"></em></div>
           <p class="muted" id="nowHear"></p>
+          <details class="pair">
+            <summary data-i="cantHear">Can't hear?</summary>
+            <p data-i="cantHearBody">Tap Test sound. Turn the volume up. On a laptop, use speakers or headphones. On an iPhone, switch off silent mode and pick the headset in Control Center. If you chose an output device that is unplugged, pick System output again.</p>
+          </details>
           <p class="fb bad" id="coach" hidden></p>
         </section>
       </div>
@@ -245,6 +255,7 @@
       <li data-i="splash2">Lung fields: anterior, lateral and posterior, upper, mid and lower.</li>
       <li data-i="splash3">Learn, timed drills, a quiz with explanations, and fictional cases. Progress stays on this device.</li>
     </ul>
+    <p class="pairline"><img src="logo.webp" alt="" width="42" height="42"> <span>Pairs with Lub Dub stethoscopes</span></p>
     <p class="muted" data-i="splashNote">Works with the network off. The first tap turns sound on. Headphones or a Lub Dub digital stethoscope are ideal.</p>
     <div class="btnrow">
       <button type="button" class="ab big primary" id="splashGo" data-i="start">Start listening</button>

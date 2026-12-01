@@ -1,4 +1,4 @@
-# Auscultation Simulator v2
+# Auscultation Simulator v3
 
 Offline heart and lung auscultation trainer for family medicine residents and medical students. Built for Dr. Zeyad Halawani (Saudi Board of Family Medicine, National Guard Hospital, Medina) and for use alongside [Lub Dub](https://lubdupksa.com) digital stethoscopes.
 
