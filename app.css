@@ -1,13 +1,13 @@
-/* Auscultation simulator v1. Navy / teal bedside style. No web fonts, no external assets. */
+/* Auscultation simulator v5. Navy with rose-gold accents. No web fonts, no external assets. */
 :root {
   --navy: #001834;
   --navy2: #04254a;
   --panel: #062a50;
-  --line: #174a73;
-  --teal: #8cdcc8;
-  --teal2: #5cc3aa;
+  --line: #7a5348;
+  --teal: #e7b08a;
+  --teal2: #c4846a;
   --coral: #ff8e7e;
-  --amber: #f4c977;
+  --amber: #f0c9a0;
   --ink: #e8f4f1;
   --mute: #9fbfd0;
   --r: 14px;
@@ -49,7 +49,7 @@ p { margin: 0.35rem 0; }
 .brand { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
 .brand b { display: block; font-size: 1.05rem; white-space: nowrap; }
 .brand small { display: block; color: var(--mute); font-size: 0.72rem; }
-.logo { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: cover; border: 2px solid var(--teal); background: #000; }
+.logo { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: cover; border: 2px solid #e0a080; background: #000; }
 .lamp { font-size: 0.78rem; font-weight: 800; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.55rem; color: var(--mute); }
 .lamp.on { background: var(--teal); color: var(--navy); border-color: var(--teal); }
 .meter { width: 54px; height: 10px; border-radius: 99px; background: #021222; border: 1px solid var(--line); overflow: hidden; display: inline-block; }
@@ -60,13 +60,13 @@ p { margin: 0.35rem 0; }
 .tube-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .tube-svg path { fill: none; stroke: #1c1c1c; stroke-width: 1.7; stroke-linecap: round; filter: drop-shadow(0 0.4px 0 rgba(255,255,255,.25)); }
 .chestpiece {
-  position: absolute; z-index: 3; width: 34%; max-width: 190px;
-  transform: translate(-50%, -58%);
-  filter: drop-shadow(0 12px 10px rgba(0,0,0,.4));
+  position: absolute; z-index: 3; width: 10.24%; max-width: none;
+  transform: translate(-50%, -66%);
+  filter: drop-shadow(0 10px 8px rgba(70, 30, 20, 0.28));
   pointer-events: none; user-select: none;
-  transition: filter .15s ease, width .15s ease;
+  transition: filter .15s ease;
 }
-.chestpiece.placed { width: 30%; transform: translate(-50%, -58%) scale(0.96); filter: drop-shadow(0 4px 3px rgba(0,0,0,.55)); }
+.chestpiece.placed { transform: translate(-50%, -66%); filter: drop-shadow(0 3px 2px rgba(50, 20, 12, 0.4)); }
 .chestpiece.dragging { transition: none; }
 .hotspots, #hotspots { position: absolute; inset: 0; z-index: 4; }
 .hot {

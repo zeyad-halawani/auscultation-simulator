@@ -1,4 +1,4 @@
-/* Auscultation simulator v2. Original synthesis. No network, no modules. */
+/* Auscultation simulator v5. Original synthesis. No network, no modules. */
 (function () {
   "use strict";
   function clips() { return window.AUSC_CLIPS || {}; }
@@ -7,13 +7,14 @@
   const I18N = {
     en: {
       brand: "Auscultation Simulator",
-      brandSub: "Heart and lung sounds · v4 · educational",
+      brandSub: "Heart and lung sounds · v5 · educational",
       loading: "Preparing the bedside…", close: "Close", keysH: "Keyboard",
       soundOn: "Sound on", soundOff: "Sound off", testSound: "Test sound",
       cantHear: "Can't hear?",
       cantHearBody: "Tap Test sound. Turn the volume up. On a laptop, use speakers or headphones. On an iPhone, switch off silent mode and pick the headset in Control Center. If you chose an output device that is unplugged, pick System output again.",
       artefacts: "Artefacts", pressure: "Pressure", cough: "Cough",
       clothes: "Over clothing", clinic: "Clinic noise", talking: "Patient talking", cry: "Crying child",
+      contactRub: "Chest-piece rub",
       digi: "Stethoscope mode", artOn: "Artefacts on",
       sealLight: "Light pressure: the seal is poor, so the sound is faint and hissy.",
       sealHard: "The bell is pressed hard, so the skin acts like a diaphragm and low sounds drop out.",
@@ -104,13 +105,14 @@
     },
     ar: {
       brand: "محاكي الإصغاء",
-      brandSub: "أصوات القلب والرئة · الإصدار 4 · تعليمي",
+      brandSub: "أصوات القلب والرئة · الإصدار 5 · تعليمي",
       loading: "تجهيز السرير…", close: "إغلاق", keysH: "لوحة المفاتيح",
       soundOn: "الصوت يعمل", soundOff: "الصوت متوقف", testSound: "اختبر الصوت",
       cantHear: "لا تسمع؟",
       cantHearBody: "اضغط اختبر الصوت. ارفع مستوى الصوت. على الآيفون ألغِ وضع الصامت واختر السماعة من مركز التحكم. إذا كان مخرج الصوت جهازاً غير متصل، ارجع إلى مخرج الجهاز.",
       artefacts: "الشوائب", pressure: "الضغط", cough: "سعال",
       clothes: "فوق الملابس", clinic: "ضجيج العيادة", talking: "المريض يتكلم", cry: "طفل يبكي",
+      contactRub: "احتكاك القطعة",
       digi: "وضع السماعة", artOn: "الشوائب مفعّلة",
       sealLight: "ضغط خفيف: العزل ضعيف، والصوت خافت وفيه هسهسة.",
       sealHard: "الجرس مضغوط بقوة، فيتصرف الجلد كغشاء وتختفي الأصوات المنخفضة.",
@@ -564,6 +566,21 @@
         { id: "trach", en: "Only over the trachea" },
         { id: "apex", en: "Only at the cardiac apex" },
         { id: "neckonly", en: "Only in the neck, inspiration" }
+      ] },
+    { id: "bronchovesicular", kind: "lung", name: "Bronchovesicular sounds", best: "ant_ru",
+      timing: "Inspiration and expiration about equal in length and loudness. Intermediate pitch. Little or no pause between them.",
+      where: "Normal over the main bronchi: the upper anterior chest beside the sternum, and between the scapulae.",
+      radiation: "Not a radiated heart sound. Quieter at the bases than at the upper chest.",
+      manoeuvres: "A deeper breath keeps the same 1:1 pattern. Silent on breath-hold.",
+      causes: "Normal at the bronchi. If you hear this pattern at the bases, the lung there is denser than it should be.",
+      why: "Bronchovesicular sounds sit between vesicular and bronchial: medium pitch, inspiration and expiration about equal, no long gap.",
+      short: "Medium pitch, inspiration and expiration about equal.",
+      whereAns: "upper",
+      whereChoices: [
+        { id: "upper", en: "Upper chest beside the sternum, and between the scapulae" },
+        { id: "bases", en: "Only the lung bases, inspiration much longer" },
+        { id: "trachonly", en: "Only the trachea, with a clear gap" },
+        { id: "apex", en: "Cardiac apex in systole" }
       ] },
     { id: "bronchial", kind: "lung", name: "Bronchial breathing", best: "trachea",
       timing: "Inspiration and expiration about equal, with a clear gap. Louder and higher than vesicular sounds.",
@@ -1268,7 +1285,7 @@
     site: null, heart: "normal", lung: "vesicular",
     hr: 72, rr: 16, vol: 0.8, piece: "diaphragm", slow: false, man: "rest",
     source: "sim", headphones: false, playing: false,
-    pressure: 55, artefacts: true, clothes: false, clinic: false, talking: false, cry: false,
+    pressure: 55, artefacts: true, clothes: false, clinic: false, talking: false, cry: false, contactRub: false,
     dragging: false, tourI: 0,
     digi: "acoustic", coughedAt: 0,
     caseId: null, caseAnswered: false, caseFb: null, planAnswered: false, planFb: null, visited: new Set(),
@@ -1291,6 +1308,9 @@
     const site = siteById(state.site);
     if (site && site.kind === "lung") return effectiveLung(site);
     return state.heart;
+  }
+  function audioKey(p) {
+    return [p.channel, p.sound, p.site && p.site.id, Math.round(p.hr), Math.round(p.rr), p.slow ? 1 : 0, p.man, p.bell ? 1 : 0, p.source, p.digi].join("|");
   }
   function collect() {
     const site = siteById(state.site) || SITES[0];
@@ -1354,6 +1374,7 @@
       else if (sound === "vesicular" || sound === "diminished") g = 0.22;
       else g = 0.32;
     } else if (sound === "fine" || sound === "coarse") g = z === "lower" ? 1 : z === "mid" ? 0.48 : 0.16;
+    else if (sound === "bronchovesicular") g = site.id === "trachea" ? 0.45 : (z === "upper" ? 1 : z === "mid" ? 0.55 : 0.22);
     else if (sound === "bronchial") g = z === "upper" ? 0.9 : z === "mid" ? 0.55 : 0.16;
     else if (sound === "stridor") g = z === "upper" ? 0.55 : 0.16;
     else if (sound === "vesicular" || sound === "diminished") g = z === "lower" ? 1 : z === "mid" ? 0.8 : 0.55;
@@ -1426,7 +1447,11 @@
       const freq = p.sound === "hcm" ? 240 : p.sound === "flow" ? 360 : 300;
       events.push({ t: 0.05 * slow, dur: Math.max(0.08, sys - 0.07 * slow), kind: "noise", amp: amp, freq: freq, q: 1.2, shape: "diamond" });
     }
-    if (p.sound === "pda" && m > 0.02) events.push({ t: 0.04 * slow, dur: Math.max(0.2, cycle - 0.08 * slow), kind: "noise", amp: 0.4 * m, freq: 420, q: 1.4, shape: "plateau" });
+    if (p.sound === "pda" && m > 0.02) {
+      events.push({ t: 0.04 * slow, dur: Math.max(0.1, sys - 0.02 * slow), kind: "noise", amp: 0.42 * m, freq: 420, q: 1.35, shape: "cresc" });
+      const tD = sys + 0.01 * slow;
+      events.push({ t: tD, dur: Math.max(0.12, cycle - tD - 0.04), kind: "noise", amp: 0.5 * m, freq: 360, q: 1.2, shape: "decresc" });
+    }
     if (p.sound === "stills" && m > 0.02) {
       events.push({ t: sys * 0.25, dur: sys * 0.5, kind: "tone", amp: 0.28 * m, freq: 160 });
       events.push({ t: sys * 0.25, dur: sys * 0.5, kind: "noise", amp: 0.18 * m, freq: 180, q: 2, shape: "diamond" });
@@ -1438,11 +1463,11 @@
   }
   function lungPlan(p, slow) {
     const cycle = (60 / p.rr) * slow;
-    const frac = { vesicular: 0.4, diminished: 0.4, absent: 0.4, bronchial: 0.46, wheeze: 0.28, rhonchi: 0.3, stridor: 0.62, fine: 0.44, coarse: 0.44, pleural: 0.48 }[p.sound] || 0.4;
+    const frac = { vesicular: 0.4, diminished: 0.4, absent: 0.4, bronchovesicular: 0.48, bronchial: 0.46, wheeze: 0.28, rhonchi: 0.3, stridor: 0.62, fine: 0.44, coarse: 0.44, pleural: 0.48 }[p.sound] || 0.4;
     const insp = cycle * frac;
     const amp = lungAmp(p.sound, p.site, p.man, p.bell);
     const events = [];
-    const gap = (p.sound === "bronchial" ? 0.1 : 0.035) * slow;
+    const gap = (p.sound === "bronchial" ? 0.1 : p.sound === "bronchovesicular" ? 0.02 : 0.035) * slow;
     const expStart = Math.min(cycle - 0.06, insp + gap);
     const expDur = Math.max(0.05, cycle - expStart - 0.02);
     if (amp < 0.012) return { kind: "lung", cycle: cycle, sys: insp, insp: insp, events: events, sound: p.sound };
@@ -1450,9 +1475,9 @@
       events.push({ t: 0.03, dur: insp * 0.9, kind: "tone", amp: 0.36 * amp, freq: 940 });
       events.push({ t: 0.03, dur: insp * 0.9, kind: "tone", amp: 0.1 * amp, freq: 1880 });
     } else if (p.sound === "wheeze") {
-      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.3 * amp, freq: 540 });
-      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.16 * amp, freq: 810 });
-      events.push({ t: 0.04, dur: insp * 0.35, kind: "tone", amp: 0.08 * amp, freq: 520 });
+      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.32 * amp, freq: 440 });
+      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.18 * amp, freq: 660 });
+      events.push({ t: expStart, dur: expDur * 0.7, kind: "tone", amp: 0.08 * amp, freq: 880 });
     } else if (p.sound === "rhonchi") {
       events.push({ t: expStart, dur: expDur, kind: "noise", amp: 0.5 * amp, freq: 130, q: 2.3, shape: "plateau" });
       events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.16 * amp, freq: 105 });
@@ -1465,19 +1490,25 @@
           t: Math.min(insp * 0.96, insp * u),
           dur: (p.sound === "fine" ? 0.012 : 0.034) * slow,
           kind: "noise", amp: (p.sound === "fine" ? 0.75 : 0.85) * amp,
-          freq: p.sound === "fine" ? 1200 : 260, q: p.sound === "fine" ? 2.5 : 0.75, shape: "decresc"
+          freq: p.sound === "fine" ? 1400 : 220, q: p.sound === "fine" ? 3.2 : 0.7, shape: "decresc"
         });
+      }
+      if (p.sound === "coarse") {
+        events.push({ t: expStart + 0.04, dur: 0.04 * slow, kind: "noise", amp: 0.55 * amp, freq: 200, q: 0.7, shape: "decresc" });
+        events.push({ t: expStart + expDur * 0.35, dur: 0.045 * slow, kind: "noise", amp: 0.4 * amp, freq: 180, q: 0.65, shape: "decresc" });
       }
     } else if (p.sound === "pleural") {
       for (let i = 0; i < 8; i++) events.push({ t: (i / 8) * cycle * 0.9, dur: 0.055 * slow, kind: "noise", amp: 0.6 * amp, freq: 460, q: 0.4, shape: "decresc" });
     } else {
-      const freq = p.sound === "bronchial" ? 760 : 270;
-      const q = p.sound === "bronchial" ? 0.75 : 0.5;
-      const inspAmp = p.sound === "bronchial" ? 0.52 : 0.34;
-      const expAmp = p.sound === "bronchial" ? 0.5 : 0.13;
-      const expLen = p.sound === "bronchial" ? expDur : Math.min(expDur, cycle * 0.2);
+      const bv = p.sound === "bronchovesicular";
+      const br = p.sound === "bronchial";
+      const freq = br ? 760 : bv ? 420 : 180;
+      const q = br ? 1.1 : bv ? 1.05 : 1.2;
+      const inspAmp = br ? 0.52 : bv ? 0.4 : 0.34;
+      const expAmp = br ? 0.5 : bv ? 0.38 : 0.12;
+      const expLen = (br || bv) ? expDur : Math.min(expDur, cycle * 0.18);
       events.push({ t: 0.02, dur: Math.max(0.06, insp - gap), kind: "noise", amp: inspAmp * amp, freq: freq, q: q, shape: "plateau" });
-      events.push({ t: expStart, dur: expLen, kind: "noise", amp: expAmp * amp, freq: freq, q: q, shape: "decresc" });
+      events.push({ t: expStart, dur: expLen, kind: "noise", amp: expAmp * amp, freq: freq, q: q, shape: (br || bv) ? "plateau" : "decresc" });
     }
     return { kind: "lung", cycle: cycle, sys: insp, insp: insp, events: events, sound: p.sound };
   }
@@ -1505,25 +1536,31 @@
     });
   }
   function playThump(ctx, dest, t, ev) {
-    const dur = Math.max(0.025, ev.dur);
+    const dur = Math.max(0.02, ev.dur);
+    const mark = ev.mark || "";
+    const snap = mark === "C" || mark === "OS";
+    const gallop = mark === "S3" || mark === "S4";
     const o = ctx.createOscillator();
     o.type = "sine";
-    o.frequency.setValueAtTime(Math.max(70, ev.freq * 2.2), t);
-    o.frequency.exponentialRampToValueAtTime(Math.max(45, ev.freq * 0.7), t + dur);
+    const f0 = snap ? Math.max(140, ev.freq) : Math.max(30, ev.freq * (gallop ? 1.05 : 1.35));
+    const f1 = Math.max(24, ev.freq * (snap ? 0.62 : 0.7));
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(Math.max(0.0001, ev.amp), t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(dest);
     o.start(t); o.stop(t + dur + 0.02);
-    const click = ctx.createOscillator();
-    click.type = "triangle";
-    const cf = Math.min(520, Math.max(220, ev.freq * 4.5));
-    click.frequency.setValueAtTime(cf, t);
-    const cg = ctx.createGain();
-    cg.gain.setValueAtTime(Math.max(0.0001, ev.amp * 0.7), t);
-    cg.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.045, dur));
-    click.connect(cg); cg.connect(dest);
-    click.start(t); click.stop(t + 0.06);
+    if (mark === "S1" || mark === "S2" || mark === "P2") {
+      const click = ctx.createOscillator();
+      click.type = "sine";
+      click.frequency.setValueAtTime(mark === "S1" ? 170 : 220, t);
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(Math.max(0.0001, ev.amp * (mark === "P2" ? 0.07 : 0.14)), t);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.011);
+      click.connect(cg); cg.connect(dest);
+      click.start(t); click.stop(t + 0.018);
+    }
     return o;
   }
   function playTone(ctx, dest, t, ev) {
@@ -1676,6 +1713,7 @@
       this.talkG = g(900, "bandpass");
       this.rustG = g(1800, "highpass");
       this.hissG = g(2500, "highpass");
+      this.rubG = g(850, "bandpass");
       const og = this.ctx.createGain();
       og.gain.value = 0;
       const o = this.ctx.createOscillator();
@@ -1686,39 +1724,43 @@
       this.cryG = og;
     },
     syncBed: function () {
-      if (!this.clinicG || !this.p) return;
+      if (!this.clinicG || !this.p || !this.ctx) return;
       const on = !!this.p.artefacts;
-      this.clinicG.gain.value = on && this.p.clinic ? 0.05 : 0;
-      this.talkG.gain.value = on && this.p.talking ? 0.035 : 0;
-      this.rustG.gain.value = on && this.p.clothes ? 0.04 : 0;
-      this.hissG.gain.value = on && this.p.pressure <= 22 ? 0.045 : 0;
-      this.cryG.gain.value = on && this.p.cry ? 0.02 : 0;
+      const now = this.ctx.currentTime;
+      const set = function (node, v) { node.gain.setTargetAtTime(v, now, 0.05); };
+      set(this.clinicG, on && this.p.clinic ? 0.05 : 0);
+      set(this.talkG, on && this.p.talking ? 0.035 : 0);
+      set(this.rustG, on && this.p.clothes ? 0.04 : 0);
+      set(this.hissG, on && this.p.pressure <= 22 ? 0.045 : 0);
+      set(this.cryG, on && this.p.cry ? 0.02 : 0);
+    },
+    setRub: function (amt) {
+      if (!this.rubG || !this.ctx) return;
+      const v = state.contactRub ? Math.max(0, Math.min(1, amt)) * 0.028 : 0;
+      this.rubG.gain.setTargetAtTime(v, this.ctx.currentTime, 0.06);
     },
     knock: function () {
-      if (!this.ctx || !this.noise || !state.artefacts || !state.playing) return;
-      playNoise(this.ctx, this.soundBus, this.noise, this.ctx.currentTime + 0.02, { dur: 0.07, amp: 0.35, freq: 180, q: 0.6, shape: "decresc" });
+      if (!this.ctx || !this.noise || !state.artefacts) return;
+      playNoise(this.ctx, this.soundBus, this.noise, this.ctx.currentTime + 0.02, { dur: 0.05, amp: 0.12, freq: 140, q: 0.5, shape: "decresc" });
     },
     applyFilters: function () {
-      if (!this.bellF || !this.p) return;
+      if (!this.bellF || !this.p || !this.ctx) return;
+      const now = this.ctx.currentTime;
       const digi = this.p.digi || "acoustic";
       let bell = this.p.bell;
       if (digi === "dbell") bell = true;
       if (digi === "ddia" || digi === "wide") bell = false;
-      if (bell) {
-        this.bellF.type = "lowpass";
-        this.bellF.frequency.value = digi === "dbell" ? 260 : 340;
-        this.bellF.Q.value = 0.7;
-      } else {
-        this.bellF.type = "highpass";
-        this.bellF.frequency.value = digi === "ddia" ? 90 : 48;
-        this.bellF.Q.value = 0.5;
-      }
+      const want = bell ? "lowpass" : "highpass";
+      const freq = bell ? (digi === "dbell" ? 260 : 340) : (digi === "ddia" ? 90 : 48);
+      if (this.bellF.type !== want) this.bellF.type = want;
+      this.bellF.frequency.setTargetAtTime(freq, now, 0.05);
+      this.bellF.Q.setTargetAtTime(bell ? 0.7 : 0.5, now, 0.05);
       let top = this.p.headphones ? 12000 : 5000;
       if (digi === "wide") top = 14000;
       if (this.p.artefacts && this.p.clothes) top = Math.min(top, 1100);
-      this.bodyF.type = "lowpass";
-      this.bodyF.frequency.value = top;
-      this.bodyF.Q.value = 0.4;
+      if (this.bodyF.type !== "lowpass") this.bodyF.type = "lowpass";
+      this.bodyF.frequency.setTargetAtTime(top, now, 0.05);
+      this.bodyF.Q.setTargetAtTime(0.4, now, 0.05);
       this.syncBed();
     },
     stopNodes: function () {
@@ -1729,7 +1771,7 @@
       this.cycles = [];
     },
     setParams: function (p) {
-      const key = [p.channel, p.sound, p.site && p.site.id, Math.round(p.hr), Math.round(p.rr), p.slow ? 1 : 0, p.man, p.bell ? 1 : 0, p.source, p.digi].join("|");
+      const key = audioKey(p);
       this.p = p;
       if (this.master && this.ctx) this.master.gain.setTargetAtTime(Math.max(0.0001, p.vol), this.ctx.currentTime, 0.04);
       this.applyFilters();
@@ -1743,24 +1785,67 @@
       if (!this.ctx) return;
       this.playing = true;
       state.playing = true;
+      if (!this.p) this.p = collect();
+      this.applyFilters();
+      if (this.master) this.master.gain.setTargetAtTime(Math.max(0.0001, this.p.vol), this.ctx.currentTime, 0.04);
       this.restart();
     },
     stop: function () {
       this.playing = false;
       state.playing = false;
       clearTimeout(this.timer);
-      this.stopNodes();
+      this.fadeGen = (this.fadeGen || 0) + 1;
+      const gen = this.fadeGen;
+      const self = this;
+      if (this.soundBus && this.ctx && this.nodes.length) {
+        const now = this.ctx.currentTime;
+        this.soundBus.gain.cancelScheduledValues(now);
+        this.soundBus.gain.setValueAtTime(this.soundBus.gain.value, now);
+        this.soundBus.gain.linearRampToValueAtTime(0.0001, now + 0.05);
+        setTimeout(function () {
+          if (self.fadeGen !== gen) return;
+          self.stopNodes();
+          self.soundBus.gain.setValueAtTime(1, self.ctx.currentTime);
+        }, 70);
+      } else this.stopNodes();
     },
     restart: function () {
       if (!this.ctx) return;
       clearTimeout(this.timer);
-      this.stopNodes();
-      if (!this.playing || !siteById(state.site)) return;
-      const p = this.p || collect();
-      const rk = realKey(p.sound);
-      if (p.source === "real" && rk) { this.playReal(rk); return; }
-      this.next = this.ctx.currentTime + 0.05;
-      this.tick();
+      const self = this;
+      const gen = (this.fadeGen = (this.fadeGen || 0) + 1);
+      const bus = this.soundBus;
+      const fadeDown = this.nodes.length ? 0.045 : 0;
+      if (fadeDown && bus) {
+        const now = this.ctx.currentTime;
+        bus.gain.cancelScheduledValues(now);
+        bus.gain.setValueAtTime(bus.gain.value, now);
+        bus.gain.linearRampToValueAtTime(0.0001, now + fadeDown);
+      }
+      setTimeout(function () {
+        if (gen !== self.fadeGen || !self.ctx) return;
+        self.stopNodes();
+        if (bus) {
+          bus.gain.cancelScheduledValues(self.ctx.currentTime);
+          bus.gain.setValueAtTime(0.0001, self.ctx.currentTime);
+        }
+        if (!self.playing || !siteById(state.site)) {
+          if (bus) bus.gain.setValueAtTime(1, self.ctx.currentTime);
+          return;
+        }
+        const p = self.p || collect();
+        self.p = p;
+        self.key = audioKey(p);
+        const rk = realKey(p.sound);
+        if (p.source === "real" && rk) {
+          self.playReal(rk);
+          if (bus) bus.gain.linearRampToValueAtTime(1, self.ctx.currentTime + 0.06);
+          return;
+        }
+        self.next = self.ctx.currentTime + 0.02;
+        self.tick();
+        if (bus) bus.gain.linearRampToValueAtTime(1, self.ctx.currentTime + 0.06);
+      }, Math.round(fadeDown * 1000) + 16);
     },
     tick: function () {
       if (!this.playing || !this.ctx) return;
@@ -1804,9 +1889,12 @@
         const plan = cyclePlan(Object.assign({}, self.p, { source: "sim" }));
         let peak = 0;
         plan.events.forEach(function (e) { peak = Math.max(peak, e.amp || 0); });
-        g.gain.value = Math.max(0.2, Math.min(1.4, peak || 0.5));
+        const amp = Math.max(0.2, Math.min(1.4, peak || 0.5));
+        const now = self.ctx.currentTime;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(amp, now + 0.05);
         src.connect(g); g.connect(self.soundBus);
-        src.start();
+        src.start(now);
         self.nodes.push(src);
         self.realOn = true;
         self.realBuf = buf;
@@ -1980,8 +2068,18 @@
       });
     }
     placePiece();
+    sizePiece();
     syncViewButtons();
     updateOrient();
+  }
+  function sizePiece() {
+    const piece = $("piece");
+    if (!piece) return;
+    // Chest span is the thorax at the nipple line inside the arms, as a fraction of the photograph.
+    // Front: anterior axillary landmarks sit at 12% and 90%. Back: mid-thorax inside the shoulders.
+    // An adult diaphragm is 4.4 cm across a 33.5 cm chest, and the round head fills the cut-out image.
+    const span = state.view === "back" ? 0.72 : 0.78;
+    piece.style.width = (span * (4.4 / 33.5) * 100).toFixed(2) + "%";
   }
   function placePiece() {
     const piece = $("piece");
@@ -2033,19 +2131,20 @@
     } else buildBody();
     syncSource();
     updateNow();
+    engine.p = collect();
     if (fromGesture) engine.arm();
     if (!id) {
       engine.setTouch(0);
-      if (fromGesture) { engine.stop(); syncPlay(); }
-      engine.p = collect();
+      if (state.playing) { engine.stop(); syncPlay(); }
       return;
     }
     engine.setTouch(1);
-    if (fromGesture && changed) {
-      engine.start();
+    if (!state.playing) {
+      if (fromGesture) { engine.start(); syncPlay(); }
+    } else if (changed) {
+      engine.setParams(engine.p);
       syncPlay();
-    } else if (state.playing && changed) engine.setParams(collect());
-    else engine.p = collect();
+    }
   }
 
   function fillSelects() {
@@ -2639,8 +2738,13 @@
   function playTest() {
     engine.arm();
     if (!engine.ctx) return;
+    if (engine.soundBus) {
+      const now = engine.ctx.currentTime;
+      engine.soundBus.gain.cancelScheduledValues(now);
+      engine.soundBus.gain.setValueAtTime(1, now);
+    }
     const t0 = engine.ctx.currentTime + 0.03;
-    for (let i = 0; i < 4; i++) playThump(engine.ctx, engine.soundBus, t0 + i * 0.26, { dur: 0.16, amp: 1.5, freq: 120 });
+    for (let i = 0; i < 4; i++) playThump(engine.ctx, engine.soundBus, t0 + i * 0.26, { dur: 0.16, amp: 1.2, freq: 90, mark: "S1" });
   }
   function syncSoundLamp() {
     const lamp = $("soundLamp");
@@ -2765,6 +2869,10 @@
     $("clinic").onchange = function () { state.clinic = $("clinic").checked; pushAudio(); };
     $("talking").onchange = function () { state.talking = $("talking").checked; pushAudio(); };
     $("cry").onchange = function () { state.cry = $("cry").checked; pushAudio(); };
+    if ($("contactRub")) $("contactRub").onchange = function () {
+      state.contactRub = $("contactRub").checked;
+      if (!state.contactRub && engine.setRub) engine.setRub(0);
+    };
     $("digi").onchange = function () { state.digi = $("digi").value; pushAudio(); };
     $("press").oninput = function () {
       state.pressure = +$("press").value;
@@ -2782,7 +2890,7 @@
       engine.arm();
       const p = imgPoint(e);
       const a = pieceAnchor();
-      const onPiece = Math.hypot(p.x - a.x, p.y - a.y) < 14;
+      const onPiece = Math.hypot(p.x - a.x, p.y - a.y) < 16;
       const hit = e.target.closest && e.target.closest("[data-site]");
       if (onPiece || hit || nearest(p.x, p.y, 8)) {
         drag = { id: e.pointerId };
@@ -2793,27 +2901,36 @@
         if (hit) setSite(hit.dataset.site, true);
       }
     });
+    let pendingMove = null;
     stage.addEventListener("pointermove", function (e) {
       if (!drag || drag.id !== e.pointerId) return;
-      const p = imgPoint(e);
-      const x = Math.max(4, Math.min(96, p.x));
-      const y = Math.max(4, Math.min(96, p.y));
-      const piece = $("piece");
-      if (piece) { piece.style.left = x + "%"; piece.style.top = y + "%"; }
-      const near = nearest(x, y, 100);
-      const dist = near ? Math.hypot(near.x - x, near.y - y) : 99;
-      const contact = Math.max(0, Math.min(1, 1 - dist / 12));
-      engine.setTouch(contact);
-      if (near && contact > 0.42 && near.id !== state.site) setSite(near.id, true);
-      const now = Date.now();
-      if (state.artefacts && contact > 0.2 && now - (drag.last || 0) > 140) {
-        drag.last = now;
-        engine.knock();
-      }
+      pendingMove = { x: e.clientX, y: e.clientY };
+      if (drag.raf) return;
+      drag.raf = requestAnimationFrame(function () {
+        if (drag) drag.raf = 0;
+        const ev = pendingMove;
+        if (!ev || !drag) return;
+        const p = imgPoint({ clientX: ev.x, clientY: ev.y });
+        const x = Math.max(4, Math.min(96, p.x));
+        const y = Math.max(4, Math.min(96, p.y));
+        const piece = $("piece");
+        if (piece) { piece.style.left = x + "%"; piece.style.top = y + "%"; }
+        const near = nearest(x, y, 100);
+        const dist = near ? Math.hypot(near.x - x, near.y - y) : 99;
+        const contact = Math.max(0, Math.min(1, 1 - dist / 12));
+        engine.setTouch(contact);
+        if (near && contact > 0.42 && near.id !== state.site) setSite(near.id, true);
+        const prev = drag.pos;
+        drag.pos = { x: x, y: y };
+        const vel = prev ? Math.min(1, Math.hypot(x - prev.x, y - prev.y) / 3.5) : 0;
+        if (engine.setRub) engine.setRub(vel);
+      });
     });
     stage.addEventListener("pointerup", function (e) {
       engine.arm();
+      if (engine.setRub) engine.setRub(0);
       if (!drag || drag.id !== e.pointerId) { drag = null; state.dragging = false; return; }
+      if (drag.raf) cancelAnimationFrame(drag.raf);
       drag = null;
       state.dragging = false;
       const piece = $("piece");
@@ -2997,6 +3114,22 @@
     state.coughedAt = 0;
     const coughOff = lungAmp("coarse", siteById("ant_rl"), "rest", false);
     ok("cough quiets coarse crackles", coughOn < coughOff * 0.45);
+    const asA = heartGains("as", siteById("aortic"), "rest", false).mur;
+    const asC = heartGains("as", siteById("carotidR"), "rest", false).mur;
+    const asX = heartGains("as", siteById("axilla"), "rest", false).mur;
+    ok("AS loudest at the aortic area", asA >= asC && asA > heartGains("as", siteById("mitral"), "rest", false).mur);
+    ok("AS radiates to the right carotid", asC > asX * 4);
+    const mrM = heartGains("mr", siteById("mitral"), "rest", false).mur;
+    const mrX = heartGains("mr", siteById("axilla"), "rest", false).mur;
+    ok("MR loudest at the apex and radiates to the axilla", mrM >= mrX && mrX > heartGains("mr", siteById("aortic"), "rest", false).mur * 2);
+    const wheeze = cyclePlan(P("wheeze", "ant_rm"));
+    ok("wheeze events sit in expiration", wheeze.events.every(function (e) { return e.t >= wheeze.insp - 0.02; }));
+    const stridor = cyclePlan(P("stridor", "trachea"));
+    ok("stridor events sit in inspiration", stridor.events.every(function (e) { return e.t + e.dur <= stridor.insp + 0.05; }));
+    const bv = cyclePlan(P("bronchovesicular", "ant_ru"));
+    const bvIn = bv.events.filter(function (e) { return e.t < bv.insp; })[0];
+    const bvEx = bv.events.filter(function (e) { return e.t >= bv.insp; })[0];
+    ok("bronchovesicular inspiration and expiration are both present", !!(bvIn && bvEx && bvEx.amp > bvIn.amp * 0.7));
     const jobs = [
       ["as", "aortic", {}], ["ar", "erb", {}], ["mr", "mitral", {}], ["ms", "mitral", { bell: true }],
       ["normal", "mitral", {}], ["s3", "mitral", { bell: true }],
@@ -3090,7 +3223,7 @@
     if (loadClips.pending) return loadClips.pending;
     loadClips.pending = new Promise(function (resolve, reject) {
       const s = document.createElement("script");
-      s.src = "clips.js";
+      s.src = "clips.js?v=5";
       s.onload = function () { resolve(); };
       s.onerror = function () { reject(new Error("clips")); };
       document.body.appendChild(s);
@@ -3133,6 +3266,22 @@
   window.addEventListener("pagehide", function () {
     try { if (engine.el) engine.el.pause(); } catch (e) {}
   });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && state.playing) engine.arm();
+  });
+  window.addEventListener("pageshow", function () {
+    if (state.playing) engine.arm();
+  });
+  window.addEventListener("resize", sizePiece);
+  window.addEventListener("orientationchange", function () { setTimeout(sizePiece, 80); });
+  if (new URLSearchParams(location.search).get("audit") === "1") {
+    window.__ausc = {
+      cyclePlan: cyclePlan, schedule: schedule, makeNoise: makeNoise, heartGains: heartGains,
+      lungAmp: lungAmp, siteById: siteById, soundById: soundById, SOUNDS: SOUNDS, SITES: SITES,
+      renderOffline: renderOffline, energy: energy, P: P, engine: engine, state: state,
+      setSite: setSite, collect: collect
+    };
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
