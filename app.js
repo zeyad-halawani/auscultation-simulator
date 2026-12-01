@@ -1,4 +1,4 @@
-/* Auscultation simulator v5. Original synthesis. No network, no modules. */
+/* Auscultation simulator v6. Original synthesis. No network, no modules. */
 (function () {
   "use strict";
   function clips() { return window.AUSC_CLIPS || {}; }
@@ -7,11 +7,14 @@
   const I18N = {
     en: {
       brand: "Auscultation Simulator",
-      brandSub: "Heart and lung sounds · v5 · educational",
+      brandSub: "Heart and lung sounds · v6 · educational",
       loading: "Preparing the bedside…", close: "Close", keysH: "Keyboard",
       soundOn: "Sound on", soundOff: "Sound off", testSound: "Test sound",
       cantHear: "Can't hear?",
-      cantHearBody: "Tap Test sound. Turn the volume up. On a laptop, use speakers or headphones. On an iPhone, switch off silent mode and pick the headset in Control Center. If you chose an output device that is unplugged, pick System output again.",
+      cantHearBody: "Tap Test sound. Digital (Lub Dub) is the loud mode. Raise amplification, then volume. Headphones make the low sounds much clearer. On an iPhone, switch off silent mode. If an output device is unplugged, pick System output again.",
+      stethMode: "Stethoscope", acoustic: "Acoustic", digital: "Digital (Lub Dub)",
+      amp: "Amplification", presetWide: "Extended",
+      phoneTip: "Headphones make the low sounds clearer. Digital is amplified, like a Lub Dub electronic stethoscope. Double-tap the chest piece to turn it over.",
       artefacts: "Artefacts", pressure: "Pressure", cough: "Cough",
       clothes: "Over clothing", clinic: "Clinic noise", talking: "Patient talking", cry: "Crying child",
       contactRub: "Chest-piece rub",
@@ -38,7 +41,7 @@
       rest: "Rest", inspire: "Inspire", expire: "Expire", hold: "Hold breath",
       valsalva: "Valsalva", squat: "Squat", stand: "Stand", leftlat: "Left lateral", lean: "Lean forward",
       pair: "Headphones / Lub Dub",
-      pairHow: "Plug in headphones, or pair a Lub Dub digital stethoscope as a Bluetooth headset in the phone’s settings. Then pick that device below if the browser lists it. On iPhone Safari, choose the headset in Control Center — this page cannot switch outputs there. Use the diaphragm for most murmurs and breath sounds, and the bell for S3, S4 and mitral stenosis.",
+      pairHow: "Headphones are the clearest way to hear S3, S4, and a soft rumble. You can also pair a Lub Dub stethoscope as a Bluetooth headset, then pick it below if the browser lists it. On iPhone Safari, choose the headset in Control Center.",
       chooseOut: "Choose output", hpMode: "Headphone voicing", output: "Output",
       playSound: "Play sound", next: "Next", newQuiz: "New quiz",
       drillReady: "A 60-second round. Name the sound.",
@@ -105,11 +108,14 @@
     },
     ar: {
       brand: "محاكي الإصغاء",
-      brandSub: "أصوات القلب والرئة · الإصدار 5 · تعليمي",
+      brandSub: "أصوات القلب والرئة · الإصدار 6 · تعليمي",
       loading: "تجهيز السرير…", close: "إغلاق", keysH: "لوحة المفاتيح",
       soundOn: "الصوت يعمل", soundOff: "الصوت متوقف", testSound: "اختبر الصوت",
       cantHear: "لا تسمع؟",
-      cantHearBody: "اضغط اختبر الصوت. ارفع مستوى الصوت. على الآيفون ألغِ وضع الصامت واختر السماعة من مركز التحكم. إذا كان مخرج الصوت جهازاً غير متصل، ارجع إلى مخرج الجهاز.",
+      cantHearBody: "اضغط اختبر الصوت. الوضع الرقمي (Lub Dub) هو الأعلى. ارفع التضخيم ثم الصوت. السماعات توضح الأصوات المنخفضة. على الآيفون ألغِ وضع الصامت.",
+      stethMode: "السماعة", acoustic: "صوتي", digital: "رقمي (Lub Dub)",
+      amp: "التضخيم", presetWide: "Extended",
+      phoneTip: "السماعات توضح الأصوات المنخفضة. الوضع الرقمي مُضخَّم مثل سماعة Lub Dub الإلكترونية. المس قطعة الصدر مرتين لقلبها.",
       artefacts: "الشوائب", pressure: "الضغط", cough: "سعال",
       clothes: "فوق الملابس", clinic: "ضجيج العيادة", talking: "المريض يتكلم", cry: "طفل يبكي",
       contactRub: "احتكاك القطعة",
@@ -136,7 +142,7 @@
       rest: "راحة", inspire: "شهيق", expire: "زفير", hold: "حبس النفس",
       valsalva: "فالسالفا", squat: "قرفصاء", stand: "وقوف", leftlat: "اضطجاع أيسر", lean: "ميل للأمام",
       pair: "سماعات / Lub Dub",
-      pairHow: "صِل سماعات، أو اقرن سماعة Lub Dub الرقمية كسماعة بلوتوث من إعدادات الهاتف. ثم اختر الجهاز هنا إن أظهره المتصفح. في سفاري على آيفون اختر السماعة من مركز التحكم، لأن الصفحة لا تبدّل المخرج هناك. استخدم الغشاء لمعظم اللغط وأصوات التنفس، والجرس لـ S3 و S4 وتضيق الصمام التاجي.",
+      pairHow: "السماعات أوضح طريق لسماع S3 و S4 والخرير الخافت. يمكن أيضاً قرن سماعة Lub Dub كسماعة بلوتوث ثم اختيارها هنا إن أظهرها المتصفح. في سفاري على آيفون اختر السماعة من مركز التحكم.",
       chooseOut: "اختيار المخرج", hpMode: "ضبط السماعات", output: "المخرج",
       playSound: "تشغيل الصوت", next: "التالي", newQuiz: "اختبار جديد",
       drillReady: "جولة ٦٠ ثانية. سمِّ الصوت.",
@@ -1283,11 +1289,11 @@
   const state = {
     lang: "en", mode: "examine", view: "front", latSide: "R", labels: true,
     site: null, heart: "normal", lung: "vesicular",
-    hr: 72, rr: 16, vol: 0.8, piece: "diaphragm", slow: false, man: "rest",
+    hr: 72, rr: 16, vol: 1, piece: "diaphragm", slow: false, man: "rest",
     source: "sim", headphones: false, playing: false,
     pressure: 55, artefacts: true, clothes: false, clinic: false, talking: false, cry: false, contactRub: false,
     dragging: false, tourI: 0,
-    digi: "acoustic", coughedAt: 0,
+    steth: "digital", amp: 10, preset: "diaphragm", coughedAt: 0,
     caseId: null, caseAnswered: false, caseFb: null, planAnswered: false, planFb: null, visited: new Set(),
     quiz: null, drill: null, cmpA: "as", cmpB: "mr", alt: null,
     userBuf: null, userStart: 0
@@ -1310,7 +1316,7 @@
     return state.heart;
   }
   function audioKey(p) {
-    return [p.channel, p.sound, p.site && p.site.id, Math.round(p.hr), Math.round(p.rr), p.slow ? 1 : 0, p.man, p.bell ? 1 : 0, p.source, p.digi].join("|");
+    return [p.channel, p.sound, p.site && p.site.id, Math.round(p.hr), Math.round(p.rr), p.slow ? 1 : 0, p.man, p.bell ? 1 : 0, p.source].join("|");
   }
   function collect() {
     const site = siteById(state.site) || SITES[0];
@@ -1318,14 +1324,13 @@
     const sound = !siteById(state.site) ? state.heart : (channel === "lung" ? effectiveLung(site) : state.heart);
     const hardBell = state.piece === "bell" && state.pressure >= 68;
     const light = state.artefacts && state.pressure <= 22;
-    let vol = state.vol * (light ? 0.32 : 1) * (state.artefacts && state.clothes ? 0.7 : 1);
-    if (state.digi !== "acoustic") vol *= 1.35;
+    let vol = state.vol * (light ? 0.45 : 1) * (state.artefacts && state.clothes ? 0.7 : 1);
     return {
       channel: channel, sound: sound, site: site,
       hr: state.hr, rr: state.rr, slow: state.slow, man: state.man,
       bell: state.piece === "bell" && !hardBell, vol: vol, source: state.source, headphones: state.headphones,
       artefacts: state.artefacts, clothes: state.clothes, clinic: state.clinic, talking: state.talking,
-      cry: state.cry, digi: state.digi, pressure: state.pressure
+      cry: state.cry, steth: state.steth, amp: state.amp, preset: state.preset, pressure: state.pressure
     };
   }
 
@@ -1443,7 +1448,7 @@
     }
     if ((p.sound === "tr") && m > 0.02) events.push({ t: 0.02 * slow, dur: Math.max(0.1, sys - 0.02 * slow), kind: "noise", amp: 0.5 * m, freq: 340, q: 0.7, shape: "plateau" });
     if ((p.sound === "ps" || p.sound === "hcm" || p.sound === "flow") && m > 0.02) {
-      const amp = (p.sound === "flow" ? 0.32 : p.sound === "hcm" ? 0.58 : 0.6) * m;
+      const amp = (p.sound === "flow" ? 0.2 : p.sound === "hcm" ? 0.58 : 0.6) * m;
       const freq = p.sound === "hcm" ? 240 : p.sound === "flow" ? 360 : 300;
       events.push({ t: 0.05 * slow, dur: Math.max(0.08, sys - 0.07 * slow), kind: "noise", amp: amp, freq: freq, q: 1.2, shape: "diamond" });
     }
@@ -1472,15 +1477,15 @@
     const expDur = Math.max(0.05, cycle - expStart - 0.02);
     if (amp < 0.012) return { kind: "lung", cycle: cycle, sys: insp, insp: insp, events: events, sound: p.sound };
     if (p.sound === "stridor") {
-      events.push({ t: 0.03, dur: insp * 0.9, kind: "tone", amp: 0.36 * amp, freq: 940 });
-      events.push({ t: 0.03, dur: insp * 0.9, kind: "tone", amp: 0.1 * amp, freq: 1880 });
+      events.push({ t: 0.03, dur: insp * 0.9, kind: "tone", amp: 0.1 * amp, freq: 940 });
+      events.push({ t: 0.03, dur: insp * 0.9, kind: "tone", amp: 0.03 * amp, freq: 1880 });
     } else if (p.sound === "wheeze") {
-      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.32 * amp, freq: 440 });
-      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.18 * amp, freq: 660 });
-      events.push({ t: expStart, dur: expDur * 0.7, kind: "tone", amp: 0.08 * amp, freq: 880 });
+      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.09 * amp, freq: 440 });
+      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.05 * amp, freq: 660 });
+      events.push({ t: expStart, dur: expDur * 0.7, kind: "tone", amp: 0.025 * amp, freq: 880 });
     } else if (p.sound === "rhonchi") {
-      events.push({ t: expStart, dur: expDur, kind: "noise", amp: 0.5 * amp, freq: 130, q: 2.3, shape: "plateau" });
-      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.16 * amp, freq: 105 });
+      events.push({ t: expStart, dur: expDur, kind: "noise", amp: 0.16 * amp, freq: 130, q: 2.3, shape: "plateau" });
+      events.push({ t: expStart, dur: expDur, kind: "tone", amp: 0.05 * amp, freq: 105 });
     } else if (p.sound === "fine" || p.sound === "coarse") {
       events.push({ t: 0.02, dur: insp * 0.92, kind: "noise", amp: 0.12 * amp, freq: 300, q: 0.55, shape: "plateau" });
       const n = p.sound === "fine" ? 12 : 6;
@@ -1637,30 +1642,55 @@
       this.master = this.ctx.createGain();
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 2048;
-      this.makeup = this.ctx.createGain();
-      this.makeup.gain.value = 3.8;
-      this.speaker = this.ctx.createBiquadFilter();
-      this.speaker.type = "peaking";
-      this.speaker.frequency.value = 340;
-      this.speaker.Q.value = 0.9;
-      this.speaker.gain.value = 7;
+      this.pieceF = this.bellF;
+      this.presetShelf = this.ctx.createBiquadFilter();
+      this.presetLP = this.ctx.createBiquadFilter();
+      this.presetLP.type = "lowpass";
+      this.presetLP.frequency.value = 800;
+      this.harmLP = this.ctx.createBiquadFilter();
+      this.harmLP.type = "lowpass";
+      this.harmLP.frequency.value = 170;
+      this.harmWS = this.ctx.createWaveShaper();
+      this.harmWS.curve = this.evenHarmonic();
+      this.harmWS.oversample = "2x";
+      this.harmBP = this.ctx.createBiquadFilter();
+      this.harmBP.type = "bandpass";
+      this.harmBP.frequency.value = 320;
+      this.harmBP.Q.value = 0.7;
+      this.harmMix = this.ctx.createGain();
+      this.harmMix.gain.value = 0.22;
+      this.preamp = this.ctx.createGain();
+      this.preamp.gain.value = 1.7;
+      this.amp = this.ctx.createGain();
+      this.amp.gain.value = 10;
       this.comp = this.ctx.createDynamicsCompressor();
-      this.comp.threshold.value = -16;
-      this.comp.knee.value = 18;
-      this.comp.ratio.value = 5;
-      this.comp.attack.value = 0.003;
-      this.comp.release.value = 0.18;
-      this.soundBus.connect(this.bellF);
-      this.bellF.connect(this.bodyF);
-      this.bodyF.connect(this.speaker);
-      this.speaker.connect(this.makeup);
-      this.makeup.connect(this.comp);
+      this.comp.threshold.value = -14;
+      this.comp.knee.value = 12;
+      this.comp.ratio.value = 2;
+      this.comp.attack.value = 0.008;
+      this.comp.release.value = 0.2;
+      this.clip = this.ctx.createWaveShaper();
+      this.clip.curve = this.softCeiling();
+      this.clip.oversample = "2x";
+      this.soundBus.connect(this.pieceF);
+      this.pieceF.connect(this.presetShelf);
+      this.presetShelf.connect(this.presetLP);
+      this.presetLP.connect(this.bodyF);
+      this.presetLP.connect(this.harmLP);
+      this.harmLP.connect(this.harmWS);
+      this.harmWS.connect(this.harmBP);
+      this.harmBP.connect(this.harmMix);
+      this.bodyF.connect(this.preamp);
+      this.harmMix.connect(this.preamp);
+      this.preamp.connect(this.amp);
+      this.amp.connect(this.comp);
+      this.comp.connect(this.clip);
       this.touch = this.ctx.createGain();
-      this.touch.gain.value = 0.2;
-      this.comp.connect(this.touch);
+      this.touch.gain.value = 0.35;
+      this.clip.connect(this.touch);
       this.touch.connect(this.master);
       this.master.connect(this.analyser);
-      this.master.gain.value = Math.max(0.85, state.vol);
+      this.master.gain.value = state.vol;
       this.bed();
       this.applyFilters();
       this.ensureOut();
@@ -1676,6 +1706,34 @@
       this.el.srcObject = this.stream.stream;
       this.el.volume = 1;
       document.body.appendChild(this.el);
+    },
+    evenHarmonic: function () {
+      const n = 2048;
+      const curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i / (n - 1)) * 2 - 1;
+        curve[i] = Math.tanh(x * 2.4 + 0.55) - Math.tanh(0.55);
+      }
+      return curve;
+    },
+    softCeiling: function () {
+      const n = 2049;
+      const ceiling = Math.pow(10, -1 / 20);
+      const curve = new Float32Array(n);
+      const drive = 1.25;
+      const norm = ceiling / Math.tanh(drive);
+      for (let i = 0; i < n; i++) {
+        const x = (i / (n - 1)) * 2 - 1;
+        curve[i] = Math.tanh(x * drive) * norm;
+      }
+      return curve;
+    },
+    setAmp: function () {
+      if (!this.amp || !this.ctx) return;
+      const p = this.p || {};
+      const digital = (p.steth || state.steth) !== "acoustic";
+      const times = digital ? Math.max(1, Math.min(24, p.amp || state.amp || 10)) : 1.45;
+      this.amp.gain.setTargetAtTime(times, this.ctx.currentTime, 0.05);
     },
     setTouch: function (amt) {
       if (!this.touch || !this.ctx) return;
@@ -1744,23 +1802,37 @@
       playNoise(this.ctx, this.soundBus, this.noise, this.ctx.currentTime + 0.02, { dur: 0.05, amp: 0.12, freq: 140, q: 0.5, shape: "decresc" });
     },
     applyFilters: function () {
-      if (!this.bellF || !this.p || !this.ctx) return;
+      if (!this.pieceF || !this.ctx) return;
       const now = this.ctx.currentTime;
-      const digi = this.p.digi || "acoustic";
-      let bell = this.p.bell;
-      if (digi === "dbell") bell = true;
-      if (digi === "ddia" || digi === "wide") bell = false;
+      const p = this.p || {};
+      const bell = !!p.bell;
+      const preset = p.preset || (bell ? "bell" : "diaphragm");
+      const digital = (p.steth || state.steth) !== "acoustic";
       const want = bell ? "lowpass" : "highpass";
-      const freq = bell ? (digi === "dbell" ? 260 : 340) : (digi === "ddia" ? 90 : 48);
-      if (this.bellF.type !== want) this.bellF.type = want;
-      this.bellF.frequency.setTargetAtTime(freq, now, 0.05);
-      this.bellF.Q.setTargetAtTime(bell ? 0.7 : 0.5, now, 0.05);
-      let top = this.p.headphones ? 12000 : 5000;
-      if (digi === "wide") top = 14000;
-      if (this.p.artefacts && this.p.clothes) top = Math.min(top, 1100);
+      if (this.pieceF.type !== want) this.pieceF.type = want;
+      this.pieceF.frequency.setTargetAtTime(bell ? 220 : 80, now, 0.05);
+      this.pieceF.Q.setTargetAtTime(bell ? 0.7 : 0.45, now, 0.05);
+      let shelfType = "peaking", shelfFreq = 240, shelfGain = 0, shelfQ = 0.8, lp = 1600;
+      if (digital && preset === "bell") { shelfType = "lowshelf"; shelfFreq = 130; shelfGain = 8; lp = 260; }
+      else if (digital && preset === "wide") { shelfType = "peaking"; shelfFreq = 190; shelfGain = 5; shelfQ = 0.7; lp = 2400; }
+      else if (digital) { shelfType = "peaking"; shelfFreq = 240; shelfGain = 6.5; shelfQ = 0.85; lp = 620; }
+      if (this.presetShelf.type !== shelfType) this.presetShelf.type = shelfType;
+      this.presetShelf.frequency.setTargetAtTime(shelfFreq, now, 0.05);
+      this.presetShelf.gain.setTargetAtTime(shelfGain, now, 0.05);
+      this.presetShelf.Q.setTargetAtTime(shelfQ, now, 0.05);
+      if (this.presetLP.type !== "lowpass") this.presetLP.type = "lowpass";
+      this.presetLP.frequency.setTargetAtTime(lp, now, 0.05);
+      let top = p.headphones ? 12000 : 3600;
+      if (digital && preset === "wide") top = Math.max(top, 5000);
+      if (p.artefacts && p.clothes) top = Math.min(top, 1100);
       if (this.bodyF.type !== "lowpass") this.bodyF.type = "lowpass";
       this.bodyF.frequency.setTargetAtTime(top, now, 0.05);
       this.bodyF.Q.setTargetAtTime(0.4, now, 0.05);
+      let harm = digital ? 0.24 : 0.1;
+      if (digital && preset === "bell") harm = 0.12;
+      if (digital && preset === "diaphragm") harm = 0.3;
+      if (this.harmMix) this.harmMix.gain.setTargetAtTime(harm, now, 0.06);
+      this.setAmp();
       this.syncBed();
     },
     stopNodes: function () {
@@ -1774,6 +1846,7 @@
       const key = audioKey(p);
       this.p = p;
       if (this.master && this.ctx) this.master.gain.setTargetAtTime(Math.max(0.0001, p.vol), this.ctx.currentTime, 0.04);
+      this.setAmp();
       this.applyFilters();
       if (this.playing && key !== this.key) {
         this.key = key;
@@ -1788,6 +1861,7 @@
       if (!this.p) this.p = collect();
       this.applyFilters();
       if (this.master) this.master.gain.setTargetAtTime(Math.max(0.0001, this.p.vol), this.ctx.currentTime, 0.04);
+      this.setAmp();
       this.restart();
     },
     stop: function () {
@@ -1999,7 +2073,50 @@
     if ($("talking")) $("talking").checked = state.talking;
     if ($("cry")) $("cry").checked = state.cry;
     if ($("press")) { $("press").value = state.pressure; $("pressOut").textContent = String(state.pressure); }
-    if ($("digi")) $("digi").value = state.digi;
+    syncSteth();
+  }
+  function syncSteth() {
+    const seg = $("stethSeg");
+    if (seg) seg.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.steth === state.steth); });
+    const pre = $("presetSeg");
+    if (pre) {
+      pre.hidden = state.steth !== "digital";
+      pre.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.preset === state.preset); });
+    }
+    const row = $("ampRow");
+    if (row) row.hidden = state.steth !== "digital";
+    if ($("amp")) $("amp").value = String(state.amp);
+    if ($("ampOut")) $("ampOut").textContent = state.amp + "×";
+    const led = $("ampLed");
+    if (led) {
+      led.hidden = state.steth !== "digital";
+      led.textContent = state.amp + "×";
+    }
+    const flip = $("pieceFlip");
+    if (flip) flip.classList.toggle("bell", state.piece === "bell");
+  }
+  function setPiece(side) {
+    const changed = state.piece !== side;
+    state.piece = side;
+    if (state.preset !== "wide") state.preset = side === "bell" ? "bell" : "diaphragm";
+    syncSource();
+    pushAudio();
+    if (changed) stemClick();
+  }
+  function flipPiece() { setPiece(state.piece === "bell" ? "diaphragm" : "bell"); }
+  function stemClick() {
+    if (!engine.ctx || !engine.soundBus) return;
+    const t = engine.ctx.currentTime + 0.012;
+    const o = engine.ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(210, t);
+    o.frequency.exponentialRampToValueAtTime(90, t + 0.02);
+    const g = engine.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.012, t + 0.004);
+    g.gain.linearRampToValueAtTime(0.0001, t + 0.02);
+    o.connect(g); g.connect(engine.soundBus);
+    o.start(t); o.stop(t + 0.03);
   }
   function updateOrient() {
     const key = state.view === "back" ? "orientBack" : state.view === "side" ? "orientSide" : "orientFront";
@@ -2073,16 +2190,15 @@
     updateOrient();
   }
   function sizePiece() {
-    const piece = $("piece");
+    const piece = $("pieceWrap") || $("piece");
     if (!piece) return;
     // Chest span is the thorax at the nipple line inside the arms, as a fraction of the photograph.
-    // Front: anterior axillary landmarks sit at 12% and 90%. Back: mid-thorax inside the shoulders.
-    // An adult diaphragm is 4.4 cm across a 33.5 cm chest, and the round head fills the cut-out image.
+    // The diaphragm head fills the cut-out. The bell is drawn at 3/4.4 of that head, on the same canvas.
     const span = state.view === "back" ? 0.72 : 0.78;
     piece.style.width = (span * (4.4 / 33.5) * 100).toFixed(2) + "%";
   }
   function placePiece() {
-    const piece = $("piece");
+    const piece = $("pieceWrap") || $("piece");
     const path = $("tubePath");
     if (!piece) return;
     const a = pieceAnchor();
@@ -2743,6 +2859,7 @@
       engine.soundBus.gain.cancelScheduledValues(now);
       engine.soundBus.gain.setValueAtTime(1, now);
     }
+    engine.setTouch(1);
     const t0 = engine.ctx.currentTime + 0.03;
     for (let i = 0; i < 4; i++) playThump(engine.ctx, engine.soundBus, t0 + i * 0.26, { dur: 0.16, amp: 1.2, freq: 90, mark: "S1" });
   }
@@ -2823,8 +2940,35 @@
     $("btnLabels").onclick = function () { state.labels = !state.labels; buildBody(); syncSource(); };
     $("pieceSeg").onclick = function (e) {
       const b = e.target.closest("[data-piece]"); if (!b) return;
-      state.piece = b.dataset.piece; buildBody(); pushAudio();
+      setPiece(b.dataset.piece);
+      buildBody();
     };
+    $("stethSeg").onclick = function (e) {
+      const b = e.target.closest("[data-steth]"); if (!b) return;
+      state.steth = b.dataset.steth;
+      syncSource();
+      pushAudio();
+    };
+    $("presetSeg").onclick = function (e) {
+      const b = e.target.closest("[data-preset]"); if (!b) return;
+      state.preset = b.dataset.preset;
+      if ((state.preset === "bell" || state.preset === "diaphragm") && state.piece !== state.preset) {
+        state.piece = state.preset;
+        stemClick();
+        buildBody();
+      }
+      syncSource();
+      pushAudio();
+    };
+    function setAmpUi(v) {
+      state.amp = Math.max(1, Math.min(24, Math.round(v)));
+      syncSource();
+      engine.p = collect();
+      if (engine.setAmp) engine.setAmp();
+    }
+    $("amp").oninput = function () { setAmpUi(+$("amp").value); };
+    $("ampDown").onclick = function () { setAmpUi(state.amp - 1); };
+    $("ampUp").onclick = function () { setAmpUi(state.amp + 1); };
     $("srcSeg").onclick = function (e) {
       const b = e.target.closest("[data-src]"); if (!b) return;
       if (b.dataset.src === "real") {
@@ -2873,7 +3017,7 @@
       state.contactRub = $("contactRub").checked;
       if (!state.contactRub && engine.setRub) engine.setRub(0);
     };
-    $("digi").onchange = function () { state.digi = $("digi").value; pushAudio(); };
+    if ($("digi")) $("digi").onchange = function () { state.digi = $("digi").value; pushAudio(); };
     $("press").oninput = function () {
       state.pressure = +$("press").value;
       $("pressOut").textContent = String(state.pressure);
@@ -2893,9 +3037,9 @@
       const onPiece = Math.hypot(p.x - a.x, p.y - a.y) < 16;
       const hit = e.target.closest && e.target.closest("[data-site]");
       if (onPiece || hit || nearest(p.x, p.y, 8)) {
-        drag = { id: e.pointerId };
+        drag = { id: e.pointerId, moved: 0, x0: p.x, y0: p.y };
         state.dragging = true;
-        const piece = $("piece");
+        const piece = $("pieceWrap");
         if (piece) piece.classList.add("dragging");
         try { stage.setPointerCapture(e.pointerId); } catch (err) {}
         if (hit) setSite(hit.dataset.site, true);
@@ -2913,8 +3057,9 @@
         const p = imgPoint({ clientX: ev.x, clientY: ev.y });
         const x = Math.max(4, Math.min(96, p.x));
         const y = Math.max(4, Math.min(96, p.y));
-        const piece = $("piece");
+        const piece = $("pieceWrap");
         if (piece) { piece.style.left = x + "%"; piece.style.top = y + "%"; }
+        if (drag) drag.moved = Math.hypot(x - drag.x0, y - drag.y0);
         const near = nearest(x, y, 100);
         const dist = near ? Math.hypot(near.x - x, near.y - y) : 99;
         const contact = Math.max(0, Math.min(1, 1 - dist / 12));
@@ -2931,10 +3076,16 @@
       if (engine.setRub) engine.setRub(0);
       if (!drag || drag.id !== e.pointerId) { drag = null; state.dragging = false; return; }
       if (drag.raf) cancelAnimationFrame(drag.raf);
+      const moved = drag.moved || 0;
       drag = null;
       state.dragging = false;
-      const piece = $("piece");
+      const piece = $("pieceWrap");
       if (piece) piece.classList.remove("dragging");
+      const nowTap = Date.now();
+      if (moved < 2.2 && nowTap - (flipPiece.last || 0) < 380) {
+        flipPiece.last = 0;
+        flipPiece();
+      } else if (moved < 2.2) flipPiece.last = nowTap;
       const p = imgPoint(e);
       const hit = nearest(p.x, p.y, 10);
       if (hit) { setSite(hit.id, true); engine.setTouch(1); }
@@ -3223,7 +3374,7 @@
     if (loadClips.pending) return loadClips.pending;
     loadClips.pending = new Promise(function (resolve, reject) {
       const s = document.createElement("script");
-      s.src = "clips.js?v=5";
+      s.src = "clips.js?v=6";
       s.onload = function () { resolve(); };
       s.onerror = function () { reject(new Error("clips")); };
       document.body.appendChild(s);

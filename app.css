@@ -1,4 +1,4 @@
-/* Auscultation simulator v5. Navy with rose-gold accents. No web fonts, no external assets. */
+/* Auscultation simulator v6. Navy with rose-gold accents. No web fonts, no external assets. */
 :root {
   --navy: #001834;
   --navy2: #04254a;
@@ -59,15 +59,50 @@ p { margin: 0.35rem 0; }
 .patient { width: 100%; height: auto; display: block; max-height: calc(100dvh - 13rem); object-fit: contain; transform-origin: 50% 38%; }
 .tube-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .tube-svg path { fill: none; stroke: #1c1c1c; stroke-width: 1.7; stroke-linecap: round; filter: drop-shadow(0 0.4px 0 rgba(255,255,255,.25)); }
-.chestpiece {
+.piece-wrap {
   position: absolute; z-index: 3; width: 10.24%; max-width: none;
   transform: translate(-50%, -66%);
   filter: drop-shadow(0 10px 8px rgba(70, 30, 20, 0.28));
   pointer-events: none; user-select: none;
-  transition: filter .15s ease;
+  perspective: 800px;
 }
-.chestpiece.placed { transform: translate(-50%, -66%); filter: drop-shadow(0 3px 2px rgba(50, 20, 12, 0.4)); }
-.chestpiece.dragging { transition: none; }
+.piece-wrap.placed { filter: drop-shadow(0 3px 2px rgba(50, 20, 12, 0.45)); }
+.piece-flip {
+  position: relative; width: 100%;
+  transform-style: preserve-3d;
+  transition: transform .48s cubic-bezier(.45, .05, .2, 1);
+}
+.piece-flip.bell { transform: rotateY(180deg); }
+.piece-flip .face {
+  width: 100%; height: auto; display: block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.piece-flip .face.back {
+  position: absolute; left: 0; top: 0;
+  transform: rotateY(180deg);
+}
+.amp-led {
+  position: absolute; left: 50%; top: 0;
+  transform: translate(-50%, -120%);
+  background: #1a0c09; color: #ffb07a;
+  border: 1px solid #e0a080; border-radius: 999px;
+  font: 800 11px/1.2 var(--font); letter-spacing: .03em;
+  padding: .08rem .4rem; white-space: nowrap;
+  box-shadow: 0 0 8px rgba(224, 160, 128, .35);
+}
+.amp-led::before {
+  content: ""; display: inline-block; width: 6px; height: 6px;
+  margin-inline-end: .28rem; border-radius: 50%;
+  background: #ffb070; box-shadow: 0 0 6px #ffb070; vertical-align: 1px;
+}
+.steth-block { display: flex; flex-direction: column; gap: .4rem; margin: .2rem 0 .5rem; }
+@media (max-width: 560px) {
+  #freeBox .row { flex-direction: column; align-items: stretch; }
+  #freeBox label.f { width: 100%; min-width: 0; }
+}
+.amp-row { display: flex; align-items: center; gap: .4rem; }
+.amp-row .ab { min-width: 44px; font-size: 1.3rem; line-height: 1; }
 .hotspots, #hotspots { position: absolute; inset: 0; z-index: 4; }
 .hot {
   position: absolute; transform: translate(-50%, -50%);

@@ -7,7 +7,7 @@
 <title>Auscultation Simulator · Heart and lung sounds</title>
 <meta name="description" content="Offline educational heart and lung auscultation simulator. Synthesized sounds plus CC BY manikin clips. Not for clinical use.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23001834'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%238cdcc8' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -15,7 +15,7 @@
     <img class="logo" src="logo.webp" alt="Lub Dub">
     <div>
       <b data-i="brand">Auscultation Simulator</b>
-      <small data-i="brandSub">Heart and lung sounds · v5 · educational</small>
+      <small data-i="brandSub">Heart and lung sounds · v6 · educational</small>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Modes">
@@ -55,7 +55,13 @@
                 <path id="tubePath" d=""></path>
               </svg>
               <div id="hotspots"></div>
-              <img id="piece" class="chestpiece" src="chestpiece.webp" alt="Lub Dub chest piece" draggable="false">
+              <div id="pieceWrap" class="piece-wrap">
+                <div id="pieceFlip" class="piece-flip">
+                  <img id="piece" class="face" src="chestpiece.webp" alt="Lub Dup diaphragm" draggable="false">
+                  <img id="pieceBell" class="face back" src="chestpiece-bell.webp" alt="Lub Dup bell" draggable="false">
+                </div>
+                <div id="ampLed" class="amp-led">10×</div>
+              </div>
             </div>
           </div>
         </div>
@@ -102,9 +108,29 @@
             </div>
           </div>
           <p class="muted" id="realNote"></p>
+          <div class="steth-block">
+            <div class="muted" data-i="stethMode">Stethoscope</div>
+            <div class="seg" id="stethSeg" role="group">
+              <button type="button" data-steth="acoustic" data-i="acoustic">Acoustic</button>
+              <button type="button" data-steth="digital" class="on" data-i="digital">Digital (Lub Dub)</button>
+            </div>
+            <div class="amp-row" id="ampRow">
+              <button type="button" class="ab" id="ampDown" aria-label="Less amplification">−</button>
+              <label class="f grow"><span><span data-i="amp">Amplification</span> <output id="ampOut">10×</output></span>
+                <input id="amp" type="range" min="1" max="24" step="1" value="10">
+              </label>
+              <button type="button" class="ab" id="ampUp" aria-label="More amplification">+</button>
+            </div>
+            <div class="seg" id="presetSeg" role="group" aria-label="Filter">
+              <button type="button" data-preset="bell" data-i="bell">Bell</button>
+              <button type="button" data-preset="diaphragm" class="on" data-i="diaphragm">Diaphragm</button>
+              <button type="button" data-preset="wide" data-i="presetWide">Extended</button>
+            </div>
+            <p class="muted" data-i="phoneTip">Headphones make the low sounds clearer. Digital is amplified, like a Lub Dub electronic stethoscope. Double-tap the chest piece to turn it over.</p>
+          </div>
           <div class="row">
-            <label class="f wide"><span><span data-i="vol">Volume</span> <output id="volOut">80</output></span>
-              <input id="vol" type="range" min="0" max="100" value="80">
+            <label class="f wide"><span><span data-i="vol">Volume</span> <output id="volOut">100</output></span>
+              <input id="vol" type="range" min="0" max="100" value="100">
             </label>
             <label class="f wide"><span><span data-i="hr">Heart rate</span> <output id="hrOut">72</output></span>
               <input id="hr" type="range" min="40" max="160" value="72">
@@ -131,18 +157,10 @@
               <label class="chip"><input type="checkbox" id="contactRub"> <span data-i="contactRub">Chest-piece rub</span></label>
               <button type="button" class="ab" id="btnCough" data-i="cough">Cough</button>
             </div>
-            <label class="f"><span data-i="digi">Stethoscope mode</span>
-              <select id="digi">
-                <option value="acoustic">Acoustic</option>
-                <option value="dbell">Digital bell</option>
-                <option value="ddia">Digital diaphragm</option>
-                <option value="wide">Extended range</option>
-              </select>
-            </label>
           </details>
           <details class="pair">
             <summary data-i="pair">Headphones / Lub Dub</summary>
-            <p data-i="pairHow">Plug in headphones, or pair a Lub Dub digital stethoscope as a Bluetooth headset in the phone’s settings. Then pick that device below if the browser lists it. On iPhone Safari, choose the headset in Control Center — this page cannot switch outputs there. Use the diaphragm for most murmurs and breath sounds, and the bell for S3, S4 and mitral stenosis.</p>
+            <p data-i="pairHow">Headphones are the clearest way to hear S3, S4, and a soft rumble. You can also pair a Lub Dub stethoscope as a Bluetooth headset, then pick it below if the browser lists it. On iPhone Safari, choose the headset in Control Center.</p>
             <div class="btnrow">
               <button type="button" class="ab" id="btnPickOut" data-i="chooseOut">Choose output</button>
               <label class="chip" style="display:flex;align-items:center;gap:.4rem">
@@ -288,6 +306,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <pre id="selftest" hidden></pre>
 <noscript><p class="nos">This simulator needs JavaScript. It does not need a network connection.</p></noscript>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
