@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Auscultation Simulator · Heart and lung sounds</title>
+<meta name="description" content="Offline educational heart and lung auscultation simulator. Synthesized sounds plus CC BY manikin clips. Not for clinical use.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23001834'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%238cdcc8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <b data-i="brand">Auscultation Simulator</b>
+      <small data-i="brandSub">Heart and lung sounds · v2 · educational</small>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Modes">
+    <button class="tab on" data-mode="examine" data-i="tabExamine">Examine</button>
+    <button class="tab" data-mode="learn" data-i="tabLearn">Learn</button>
+    <button class="tab" data-mode="drill" data-i="tabDrill">Drills</button>
+    <button class="tab" data-mode="quiz" data-i="tabQuiz">Quiz</button>
+    <button class="tab" data-mode="case" data-i="tabCase">Cases</button>
+    <button class="tab" data-mode="compare" data-i="tabCompare">Compare</button>
+    <button class="tab" data-mode="progress" data-i="tabProgress">Progress</button>
+    <button class="tab" data-mode="credits" data-i="tabCredits">Credits</button>
+  </nav>
+  <div class="tools">
+    <button class="tbtn" id="btnLang" type="button" title="English / العربية">ع</button>
+  </div>
+</header>
+
+<main class="app" id="app">
+  <section id="player">
+    <div class="layout">
+      <section class="card bodycard">
+        <div class="bodybar">
+          <div class="seg" id="viewSeg" role="group" aria-label="View">
+            <button type="button" data-view="front" class="on" data-i="front">Front</button>
+            <button type="button" data-view="side" data-i="side">Side</button>
+            <button type="button" data-view="back" data-i="back">Back</button>
+          </div>
+          <div class="seg" id="latSeg" hidden>
+            <button type="button" data-latside="R" class="on" data-i="patR">Patient's right</button>
+            <button type="button" data-latside="L" data-i="patL">Patient's left</button>
+          </div>
+          <button type="button" class="chip on" id="btnLabels" aria-pressed="true" data-i="labels">Labels</button>
+        </div>
+        <p class="orient" id="orient"></p>
+        <div class="bodywrap" id="bodywrap" dir="ltr">
+          <svg id="body" viewBox="0 0 360 580" role="img" aria-label="Torso auscultation map"></svg>
+        </div>
+        <div class="legend">
+          <span><i class="sw h"></i><span data-i="legHeart">Heart</span></span>
+          <span><i class="sw l"></i><span data-i="legLung">Lung</span></span>
+          <span><i class="sw r"></i><span data-i="legRad">Radiation</span></span>
+        </div>
+        <p class="muted" id="placeHint" data-i="placeHint">Tap a point, or drag the chest piece onto it.</p>
+      </section>
+
+      <div class="stack">
+        <div class="card" id="freeBox">
+          <div class="row">
+            <label class="f grow"><span data-i="heartFinding">Heart finding</span>
+              <select id="heartSel"></select>
+            </label>
+            <label class="f grow"><span data-i="lungFinding">Lung finding</span>
+              <select id="lungSel"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card" id="learnBox" hidden>
+          <div class="lib" id="library"></div>
+          <article class="note" id="learnNote"></article>
+        </div>
+
+        <div class="card" id="caseBox" hidden></div>
+
+        <section class="card controls">
+          <div class="row">
+            <button type="button" class="ab primary" id="btnPlay" data-i="play">Play</button>
+            <div class="seg" id="pieceSeg">
+              <button type="button" data-piece="diaphragm" class="on" data-i="diaphragm">Diaphragm</button>
+              <button type="button" data-piece="bell" data-i="bell">Bell</button>
+            </div>
+            <button type="button" class="chip" id="btnSlow" aria-pressed="false" data-i="slow">Slow</button>
+            <div class="seg" id="srcSeg">
+              <button type="button" data-src="sim" class="on" data-i="sim">Simulated</button>
+              <button type="button" data-src="real" data-i="real">Real clip</button>
+            </div>
+          </div>
+          <p class="muted" id="realNote"></p>
+          <div class="row">
+            <label class="f wide"><span><span data-i="vol">Volume</span> <output id="volOut">80</output></span>
+              <input id="vol" type="range" min="0" max="100" value="80">
+            </label>
+            <label class="f wide"><span><span data-i="hr">Heart rate</span> <output id="hrOut">72</output></span>
+              <input id="hr" type="range" min="40" max="160" value="72">
+            </label>
+            <label class="f wide"><span><span data-i="rr">Breaths</span> <output id="rrOut">16</output></span>
+              <input id="rr" type="range" min="8" max="40" value="16">
+            </label>
+          </div>
+          <div>
+            <div class="muted" data-i="manoeuvre">Manoeuvre</div>
+            <div class="mans" id="mans"></div>
+          </div>
+          <details class="pair" id="artPane">
+            <summary data-i="artefacts">Artefacts</summary>
+            <label class="chip"><input type="checkbox" id="artOn" checked> <span data-i="artOn">Artefacts on</span></label>
+            <label class="f wide"><span><span data-i="pressure">Pressure</span> <output id="pressOut">55</output></span>
+              <input id="press" type="range" min="0" max="100" value="55">
+            </label>
+            <div class="btnrow">
+              <label class="chip"><input type="checkbox" id="clothes"> <span data-i="clothes">Over clothing</span></label>
+              <label class="chip"><input type="checkbox" id="clinic"> <span data-i="clinic">Clinic noise</span></label>
+              <label class="chip"><input type="checkbox" id="talking"> <span data-i="talking">Patient talking</span></label>
+              <label class="chip"><input type="checkbox" id="cry"> <span data-i="cry">Crying child</span></label>
+              <button type="button" class="ab" id="btnCough" data-i="cough">Cough</button>
+            </div>
+            <label class="f"><span data-i="digi">Stethoscope mode</span>
+              <select id="digi">
+                <option value="acoustic">Acoustic</option>
+                <option value="dbell">Digital bell</option>
+                <option value="ddia">Digital diaphragm</option>
+                <option value="wide">Extended range</option>
+              </select>
+            </label>
+          </details>
+          <details class="pair">
+            <summary data-i="pair">Headphones / Lub Dub</summary>
+            <p data-i="pairHow">Plug in headphones, or pair a Lub Dub digital stethoscope as a Bluetooth headset in the phone’s settings. Then pick that device below if the browser lists it. On iPhone Safari, choose the headset in Control Center — this page cannot switch outputs there. Use the diaphragm for most murmurs and breath sounds, and the bell for S3, S4 and mitral stenosis.</p>
+            <div class="btnrow">
+              <button type="button" class="ab" id="btnPickOut" data-i="chooseOut">Choose output</button>
+              <label class="chip" style="display:flex;align-items:center;gap:.4rem">
+                <input type="checkbox" id="hpMode"> <span data-i="hpMode">Headphone voicing</span>
+              </label>
+            </div>
+            <label class="f"><span data-i="output">Output</span>
+              <select id="sink"></select>
+            </label>
+            <p class="muted" id="sinkNote"></p>
+          </details>
+        </section>
+
+        <section class="card wave-card">
+          <div class="wavehead">
+            <b id="waveTitle">Phonocardiogram</b>
+            <span class="badge" id="simBadge">SIMULATED</span>
+          </div>
+          <canvas class="wave" id="wave" width="640" height="150" aria-label="Sound waveform"></canvas>
+          <div class="phasebar" id="phasebar"><span id="phasefill"></span><em id="phaselabel"></em></div>
+          <p class="muted" id="nowHear"></p>
+          <p class="fb bad" id="coach" hidden></p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewQuiz" hidden>
+    <div class="card">
+      <div class="qhead"><span id="qCount"></span><b class="num" id="qScore"></b></div>
+      <p class="qq" id="qText"></p>
+      <p class="muted" id="qListen"></p>
+      <div class="opts" id="qOpts"></div>
+      <div class="fb" id="qFb" hidden></div>
+      <div class="btnrow">
+        <button type="button" class="ab primary" id="qPlay" data-i="playSound">Play sound</button>
+        <button type="button" class="ab" id="qNext" hidden data-i="next">Next</button>
+        <button type="button" class="ab ghost" id="qRestart" data-i="newQuiz">New quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewDrill" hidden>
+    <div class="card">
+      <div class="qhead">
+        <span id="dTime"></span>
+        <span id="dScore"></span>
+        <span id="dStreak"></span>
+      </div>
+      <p class="qq" id="dText" data-i="drillReady">A 60-second round. Name the sound.</p>
+      <div class="opts" id="dOpts"></div>
+      <p class="fb" id="dEnd" hidden></p>
+      <div class="btnrow">
+        <button type="button" class="ab primary" id="dStart" data-i="startDrill">Start drill</button>
+        <button type="button" class="ab" id="dReview" data-i="reviewDue">Review missed</button>
+      </div>
+      <p class="muted" id="dDue"></p>
+    </div>
+  </section>
+
+  <section id="viewCompare" hidden>
+    <div class="card">
+      <h2 data-i="compareH">Compare two sounds</h2>
+      <p class="muted" data-i="compareLead">Hear one, then the other. The traces stay side by side.</p>
+      <div class="grid2">
+        <label class="f"><span>A</span><select id="cmpA"></select></label>
+        <label class="f"><span>B</span><select id="cmpB"></select></label>
+      </div>
+      <div class="grid2">
+        <canvas class="mini" id="cmpCvA" width="480" height="140"></canvas>
+        <canvas class="mini" id="cmpCvB" width="480" height="140"></canvas>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="ab primary" id="cmpPlayA" data-i="playA">Play A</button>
+        <button type="button" class="ab primary" id="cmpPlayB" data-i="playB">Play B</button>
+        <button type="button" class="ab" id="cmpAlt" data-i="alternate">Alternate</button>
+      </div>
+      <h3 data-i="yourClip">Your stethoscope clip</h3>
+      <p class="muted" data-i="yourClipLead">Open a recording from a Lub Dub or any digital stethoscope. It is read on this device and is not uploaded.</p>
+      <input id="userFile" type="file" accept="audio/*">
+      <canvas class="mini" id="userCv" width="640" height="140"></canvas>
+      <div class="btnrow">
+        <button type="button" class="ab" id="userPlay" data-i="playClip">Play your clip</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewProgress" hidden>
+    <div class="card" id="progBody"></div>
+  </section>
+
+  <section id="viewCredits" hidden>
+    <div class="card credits" id="credBody"></div>
+  </section>
+</main>
+
+<footer class="disc">
+  <b data-i="discB">Educational simulation — not for clinical use.</b>
+  <span data-i="disc">Sounds tagged SIMULATED are synthesized in this browser. Manikin clips are CC BY 4.0 (see Credits). Cases are fictional. Nothing is uploaded. Progress stays in this browser only.</span>
+</footer>
+
+<div class="modal" id="splash">
+  <div class="mbox">
+    <span class="badge" data-i="eduOnly">Educational · not for clinical use</span>
+    <h1 data-i="splashH">Listen the way you would at the bedside</h1>
+    <p data-i="splashLead">Put the chest piece on the torso. What you hear depends on the point, the bell or the diaphragm, and the manoeuvre.</p>
+    <ul>
+      <li data-i="splash1">Heart points: aortic, pulmonic, Erb’s point, tricuspid, mitral, plus carotids and the axilla.</li>
+      <li data-i="splash2">Lung fields: anterior, lateral and posterior, upper, mid and lower.</li>
+      <li data-i="splash3">Learn, timed drills, a quiz with explanations, and fictional cases. Progress stays on this device.</li>
+    </ul>
+    <p class="muted" data-i="splashNote">Works with the network off. The first tap turns sound on. Headphones or a Lub Dub digital stethoscope are ideal.</p>
+    <div class="btnrow">
+      <button type="button" class="ab big primary" id="splashGo" data-i="start">Start listening</button>
+      <button type="button" class="ab ghost" id="splashLang">العربية</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<pre id="selftest" hidden></pre>
+<noscript><p class="nos">This simulator needs JavaScript. It does not need a network connection.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
