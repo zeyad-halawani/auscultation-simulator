@@ -1,4 +1,4 @@
-# Auscultation Simulator v3
+# Auscultation Simulator v4
 
 Offline heart and lung auscultation trainer for family medicine residents and medical students. Built for Dr. Zeyad Halawani (Saudi Board of Family Medicine, National Guard Hospital, Medina) and for use alongside [Lub Dub](https://lubdupksa.com) digital stethoscopes.
 
@@ -39,7 +39,7 @@ v2 also includes fixed splitting, tricuspid regurgitation, pulmonary stenosis, h
 
 ## If you later host it
 
-This copy is not published. To put it on GitHub Pages yourself, push this folder to a repository and set Pages to serve the branch root (`index.html` at the top). Do not add a build step. The relative `css/` and `js/` files are enough. Pages is optional. The file is meant to be opened from disk in a hospital with no internet.
+This copy is not published. Every file sits in the folder root (`index.html`, `app.js`, `app.css`, `clips.js`, and the images) so a GitHub Pages upload from the website can take the folder as-is. No build step. Pages is optional. The page is meant to be opened from disk.
 
 ## Browsers
 

@@ -7,7 +7,8 @@
   const I18N = {
     en: {
       brand: "Auscultation Simulator",
-      brandSub: "Heart and lung sounds · v3 · educational",
+      brandSub: "Heart and lung sounds · v4 · educational",
+      loading: "Preparing the bedside…", close: "Close", keysH: "Keyboard",
       soundOn: "Sound on", soundOff: "Sound off", testSound: "Test sound",
       cantHear: "Can't hear?",
       cantHearBody: "Tap Test sound. Turn the volume up. On a laptop, use speakers or headphones. On an iPhone, switch off silent mode and pick the headset in Control Center. If you chose an output device that is unplugged, pick System output again.",
@@ -103,7 +104,8 @@
     },
     ar: {
       brand: "محاكي الإصغاء",
-      brandSub: "أصوات القلب والرئة · الإصدار 3 · تعليمي",
+      brandSub: "أصوات القلب والرئة · الإصدار 4 · تعليمي",
+      loading: "تجهيز السرير…", close: "إغلاق", keysH: "لوحة المفاتيح",
       soundOn: "الصوت يعمل", soundOff: "الصوت متوقف", testSound: "اختبر الصوت",
       cantHear: "لا تسمع؟",
       cantHearBody: "اضغط اختبر الصوت. ارفع مستوى الصوت. على الآيفون ألغِ وضع الصامت واختر السماعة من مركز التحكم. إذا كان مخرج الصوت جهازاً غير متصل، ارجع إلى مخرج الجهاز.",
@@ -1267,6 +1269,7 @@
     hr: 72, rr: 16, vol: 0.8, piece: "diaphragm", slow: false, man: "rest",
     source: "sim", headphones: false, playing: false,
     pressure: 55, artefacts: true, clothes: false, clinic: false, talking: false, cry: false,
+    dragging: false, tourI: 0,
     digi: "acoustic", coughedAt: 0,
     caseId: null, caseAnswered: false, caseFb: null, planAnswered: false, planFb: null, visited: new Set(),
     quiz: null, drill: null, cmpA: "as", cmpB: "mr", alt: null,
@@ -1615,7 +1618,10 @@
       this.bodyF.connect(this.speaker);
       this.speaker.connect(this.makeup);
       this.makeup.connect(this.comp);
-      this.comp.connect(this.master);
+      this.touch = this.ctx.createGain();
+      this.touch.gain.value = 0.2;
+      this.comp.connect(this.touch);
+      this.touch.connect(this.master);
       this.master.connect(this.analyser);
       this.master.gain.value = Math.max(0.85, state.vol);
       this.bed();
@@ -1634,10 +1640,18 @@
       this.el.volume = 1;
       document.body.appendChild(this.el);
     },
+    setTouch: function (amt) {
+      if (!this.touch || !this.ctx) return;
+      const v = Math.max(0, Math.min(1, amt));
+      this.touch.gain.setTargetAtTime(0.08 + 0.92 * v, this.ctx.currentTime, 0.04);
+    },
     arm: function () {
       this.ensure();
       if (!this.ctx) return;
-      try { this.ctx.resume(); } catch (e) {}
+      try {
+        const resumed = this.ctx.resume();
+        if (resumed && resumed.catch) resumed.catch(function () {});
+      } catch (e) {}
       this.ensureOut();
       if (this.el) {
         const p = this.el.play();
@@ -1958,6 +1972,7 @@
         b.style.top = s.y + "%";
         b.dataset.site = s.id;
         b.title = s.name;
+        b.setAttribute("aria-label", s.name);
         const lab = document.createElement("span");
         lab.textContent = s.label;
         b.appendChild(lab);
@@ -2005,21 +2020,31 @@
     return best;
   }
   function setSite(id, fromGesture) {
+    const changed = state.site !== id;
     state.site = id;
-    if (id) state.visited.add(id);
-    if (id) {
+    if (id && changed) {
+      state.visited.add(id);
       const sid = activeSoundId();
       if (sid) { prog.heard[sid] = (prog.heard[sid] || 0) + 1; saveProg(); }
     }
-    buildBody();
+    if (state.dragging) {
+      const box = $("hotspots");
+      if (box) box.querySelectorAll(".hot").forEach(function (b) { b.classList.toggle("on", b.dataset.site === id); });
+    } else buildBody();
     syncSource();
     updateNow();
     if (fromGesture) engine.arm();
-    if (id && fromGesture) {
+    if (!id) {
+      engine.setTouch(0);
+      if (fromGesture) { engine.stop(); syncPlay(); }
+      engine.p = collect();
+      return;
+    }
+    engine.setTouch(1);
+    if (fromGesture && changed) {
       engine.start();
       syncPlay();
-    } else if (id && state.artefacts && state.playing) engine.knock();
-    if (state.playing) engine.setParams(collect());
+    } else if (state.playing && changed) engine.setParams(collect());
     else engine.p = collect();
   }
 
@@ -2535,12 +2560,22 @@
     fill.style.width = Math.max(0, Math.min(1, frac)) * 100 + "%";
     lab.textContent = name;
   }
+  function breathe() {
+    const img = $("patientImg");
+    if (!img) return;
+    const period = 60 / Math.max(8, state.rr);
+    const now = engine.ctx ? engine.ctx.currentTime : performance.now() / 1000;
+    const ph = (now % period) / period;
+    const rise = ph < 0.45 ? Math.sin((ph / 0.45) * Math.PI) : Math.sin(((1 - ph) / 0.55) * Math.PI) * 0.3;
+    img.style.transform = "scaleY(" + (1 + 0.016 * rise).toFixed(4) + ")";
+  }
   function loop(ts) {
     requestAnimationFrame(loop);
     if (document.hidden) return;
     if (ts && loop.last && ts - loop.last < 32) return;
     loop.last = ts || 0;
     syncSoundLamp();
+    breathe();
     if (!$("player").hidden) {
       const p = engine.p || collect();
       let plan = cyclePlan(p);
@@ -2641,6 +2676,7 @@
       $("splash").hidden = true;
       engine.arm();
       playTest();
+      maybeTour();
     };
     $("btnPlay").onclick = function () {
       engine.arm();
@@ -2649,6 +2685,29 @@
       syncPlay();
     };
     $("btnTest").onclick = function () { playTest(); state.heardTest = true; syncSoundLamp(); };
+    $("tourNext").onclick = function () {
+      const pack = TOUR[state.lang] || TOUR.en;
+      if (state.tourI >= pack.length - 1) endTour();
+      else { state.tourI += 1; renderTour(); }
+    };
+    $("tourSkip").onclick = endTour;
+    $("keysClose").onclick = function () { $("keysModal").hidden = true; };
+    document.addEventListener("keydown", function (e) {
+      if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;
+      if (e.key === "Escape") { endTour(); $("keysModal").hidden = true; }
+      if (e.key === "?" ) { openKeys(); return; }
+      if ($("tour") && !$("tour").hidden) return;
+      if (e.key === " ") { e.preventDefault(); $("btnPlay").click(); }
+      if (e.key === "t" || e.key === "T") $("btnTest").click();
+      if (e.key === "l" || e.key === "L") $("btnLabels").click();
+      if (e.key === "f" || e.key === "F") { state.view = "front"; buildBody(); }
+      if (e.key === "b" || e.key === "B") { state.view = "back"; buildBody(); }
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        state.vol = Math.max(0, Math.min(1, state.vol + (e.key === "ArrowUp" ? 0.05 : -0.05)));
+        pushAudio();
+      }
+    });
     $("viewSeg").onclick = function (e) {
       const b = e.target.closest("[data-view]"); if (!b) return;
       state.view = b.dataset.view; buildBody(); updateNow();
@@ -2723,33 +2782,46 @@
       engine.arm();
       const p = imgPoint(e);
       const a = pieceAnchor();
-      const onPiece = Math.hypot(p.x - a.x, p.y - a.y) < 12;
+      const onPiece = Math.hypot(p.x - a.x, p.y - a.y) < 14;
       const hit = e.target.closest && e.target.closest("[data-site]");
       if (onPiece || hit || nearest(p.x, p.y, 8)) {
-        drag = { id: e.pointerId, x: p.x, y: p.y };
+        drag = { id: e.pointerId };
+        state.dragging = true;
+        const piece = $("piece");
+        if (piece) piece.classList.add("dragging");
         try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        if (hit) setSite(hit.dataset.site, true);
       }
     });
     stage.addEventListener("pointermove", function (e) {
       if (!drag || drag.id !== e.pointerId) return;
       const p = imgPoint(e);
+      const x = Math.max(4, Math.min(96, p.x));
+      const y = Math.max(4, Math.min(96, p.y));
       const piece = $("piece");
-      if (piece) { piece.style.left = p.x + "%"; piece.style.top = p.y + "%"; }
+      if (piece) { piece.style.left = x + "%"; piece.style.top = y + "%"; }
+      const near = nearest(x, y, 100);
+      const dist = near ? Math.hypot(near.x - x, near.y - y) : 99;
+      const contact = Math.max(0, Math.min(1, 1 - dist / 12));
+      engine.setTouch(contact);
+      if (near && contact > 0.42 && near.id !== state.site) setSite(near.id, true);
       const now = Date.now();
-      if (state.artefacts && now - (drag.last || 0) > 80) {
+      if (state.artefacts && contact > 0.2 && now - (drag.last || 0) > 140) {
         drag.last = now;
-        if (!state.playing) { engine.start(); syncPlay(); }
         engine.knock();
       }
     });
     stage.addEventListener("pointerup", function (e) {
       engine.arm();
-      if (!drag || drag.id !== e.pointerId) { drag = null; return; }
+      if (!drag || drag.id !== e.pointerId) { drag = null; state.dragging = false; return; }
       drag = null;
+      state.dragging = false;
+      const piece = $("piece");
+      if (piece) piece.classList.remove("dragging");
       const p = imgPoint(e);
-      const hit = nearest(p.x, p.y, 9);
-      if (hit) setSite(hit.id, true);
-      else { setSite(null, true); }
+      const hit = nearest(p.x, p.y, 10);
+      if (hit) { setSite(hit.id, true); engine.setTouch(1); }
+      else setSite(null, true);
     });
     $("qPlay").onclick = function () { playQuizSound(); };
     $("qNext").onclick = function () {
@@ -2972,6 +3044,47 @@
     });
   }
 
+  const TOUR = {
+    en: [
+      ["Place the chest piece", "Drag the Lub Dub piece onto the skin. Sound starts on contact and fades as you slide away from a point."],
+      ["Landmarks", "Labels names the points. Hide them for an exam. Front and Back change the photograph."],
+      ["If it is quiet", "Sound on means the browser is playing. Test sound checks the speakers. Can't hear? covers the phone silent switch."],
+      ["Learn, then decide", "Learn explains timing. Drills and Quiz keep score. Cases add the next clinical step."]
+    ],
+    ar: [
+      ["ضع قطعة السماعة", "اسحب قطعة Lub Dub على الجلد. يبدأ الصوت عند الملامسة ويخفت حين تبتعد عن النقطة."],
+      ["المعالم", "الأسماء توضح النقاط. أخفها للامتحان. أمام وخلف يبدّلان الصورة."],
+      ["إذا كان الصوت خافتاً", "الصوت يعمل يعني أن المتصفح يشغّل. اختبر الصوت يفحص السماعات."],
+      ["تعلّم ثم قرر", "تعلّم يشرح التوقيت. التدريب والاختبار يحسبان النتيجة. الحالات تضيف الخطوة التالية."]
+    ]
+  };
+  function renderTour() {
+    const pack = TOUR[state.lang] || TOUR.en;
+    const step = pack[state.tourI] || pack[0];
+    $("tourCount").textContent = (state.tourI + 1) + " / " + pack.length;
+    $("tourTitle").textContent = step[0];
+    $("tourBody").textContent = step[1];
+    $("tourNext").textContent = state.tourI === pack.length - 1 ? (state.lang === "ar" ? "ابدأ" : "Start") : (state.lang === "ar" ? "التالي" : "Next");
+  }
+  function maybeTour() {
+    let seen = false;
+    try { seen = localStorage.getItem("lubdub-tour-v4") === "1"; } catch (e) {}
+    if (seen || new URLSearchParams(location.search).get("tour") === "0") return;
+    state.tourI = 0;
+    renderTour();
+    $("tour").hidden = false;
+  }
+  function endTour() {
+    try { localStorage.setItem("lubdub-tour-v4", "1"); } catch (e) {}
+    $("tour").hidden = true;
+  }
+  function openKeys() {
+    const rows = state.lang === "ar"
+      ? [["مسافة", "تشغيل أو إيقاف"], ["T", "اختبر الصوت"], ["L", "الأسماء"], ["F / B", "أمام أو خلف"], ["?", "هذه القائمة"]]
+      : [["Space", "Play or pause"], ["T", "Test sound"], ["L", "Landmarks"], ["F / B", "Front or back"], ["?", "This list"]];
+    $("keysList").innerHTML = rows.map(function (r) { return "<kbd>" + r[0] + "</kbd><span>" + r[1] + "</span>"; }).join("");
+    $("keysModal").hidden = false;
+  }
   function loadClips() {
     if (window.AUSC_CLIPS) return Promise.resolve();
     if (loadClips.pending) return loadClips.pending;
@@ -2993,6 +3106,11 @@
     syncSource();
     updateNow();
     engine.p = collect();
+    const img = $("patientImg");
+    const bootDone = function () { const b = $("booting"); if (b) b.hidden = true; };
+    if (img && img.decode) img.decode().then(bootDone, bootDone);
+    else bootDone();
+    setTimeout(bootDone, 2000);
     const qs = new URLSearchParams(location.search);
     if (qs.get("start") === "1") $("splash").hidden = true;
     if (qs.get("lang") === "ar") setLang("ar");
@@ -3012,6 +3130,9 @@
     if (qs.get("selftest") === "1") runSelfTest();
     requestAnimationFrame(loop);
   }
+  window.addEventListener("pagehide", function () {
+    try { if (engine.el) engine.el.pause(); } catch (e) {}
+  });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

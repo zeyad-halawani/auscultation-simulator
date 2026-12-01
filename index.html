@@ -15,7 +15,7 @@
     <img class="logo" src="logo.webp" alt="Lub Dub">
     <div>
       <b data-i="brand">Auscultation Simulator</b>
-      <small data-i="brandSub">Heart and lung sounds · v3 · educational</small>
+      <small data-i="brandSub">Heart and lung sounds · v4 · educational</small>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Modes">
@@ -49,12 +49,14 @@
         <p class="orient" id="orient"></p>
         <div class="bodywrap" id="bodywrap" dir="ltr">
           <div class="stage" id="stage">
-            <img id="patientImg" class="patient" src="patient-front.jpg" alt="Anterior chest">
-            <svg class="tube-svg" id="tubeSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path id="tubePath" d=""></path>
-            </svg>
-            <div id="hotspots"></div>
-            <img id="piece" class="chestpiece" src="chestpiece.webp" alt="Lub Dub chest piece" draggable="false">
+            <div class="frame" id="frame">
+              <img id="patientImg" class="patient" src="patient-front.jpg" alt="Anterior chest, AI-generated illustration, not a real patient">
+              <svg class="tube-svg" id="tubeSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path id="tubePath" d=""></path>
+              </svg>
+              <div id="hotspots"></div>
+              <img id="piece" class="chestpiece" src="chestpiece.webp" alt="Lub Dub chest piece" draggable="false">
+            </div>
           </div>
         </div>
         <p class="aitag" data-i="aiTag">AI-generated illustration, not a real patient</p>
@@ -263,6 +265,25 @@
     </div>
   </div>
 </div>
+<div class="modal" id="tour" hidden>
+  <div class="mbox">
+    <p class="muted" id="tourCount"></p>
+    <h2 id="tourTitle"></h2>
+    <p id="tourBody"></p>
+    <div class="btnrow">
+      <button type="button" class="ab primary" id="tourNext">Next</button>
+      <button type="button" class="ab ghost" id="tourSkip">Skip</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="keysModal" hidden>
+  <div class="mbox">
+    <h2 data-i="keysH">Keyboard</h2>
+    <div class="keys" id="keysList"></div>
+    <div class="btnrow"><button type="button" class="ab" id="keysClose" data-i="close">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="booting"><div class="mbox"><p data-i="loading">Preparing the bedside…</p></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <pre id="selftest" hidden></pre>
 <noscript><p class="nos">This simulator needs JavaScript. It does not need a network connection.</p></noscript>
