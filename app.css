@@ -1,4 +1,4 @@
-/* Auscultation simulator v6. Navy with rose-gold accents. No web fonts, no external assets. */
+/* Auscultation simulator v7.1. Navy with rose-gold accents. No web fonts, no external assets. */
 :root {
   --navy: #001834;
   --navy2: #04254a;
@@ -11,12 +11,17 @@
   --ink: #e8f4f1;
   --mute: #9fbfd0;
   --r: 14px;
-  --font: "Segoe UI", "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, "Geeza Pro", "Helvetica Neue", sans-serif;
+  --font: "Segoe UI", Tahoma, "Geeza Pro", "SF Arabic", "Noto Naskh Arabic", "Noto Sans Arabic", "Traditional Arabic", "Helvetica Neue", sans-serif;
+}
+html[dir="rtl"] {
+  --font: "Noto Naskh Arabic", "Noto Sans Arabic", "SF Arabic", "Geeza Pro", "Traditional Arabic", Tahoma, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
-html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+html { font-size: 18px; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 body {
   margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  touch-action: manipulation;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -26,6 +31,7 @@ body {
   background: radial-gradient(ellipse at 50% -10%, #06305a 0, #001834 55%, #000d1f 100%) fixed;
 }
 button, select, input { font: inherit; color: inherit; }
+input, select, textarea { font-size: 16px; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
   outline: 3px solid var(--amber);
@@ -150,14 +156,17 @@ kbd { font: 700 .8rem inherit; background: #001226; border: 1px solid var(--line
 .bodybar, .btnrow, .seg, .mans, .lib { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .mans button, .lib button { white-space: normal; text-align: center; }
 .controls, #freeBox, #learnBox, #caseBox { min-width: 0; }
-.seg button, .chip, .ab, .mans button {
+.seg button, .chip, .ab, .mans button, .lib button {
   border: 1px solid var(--line);
   background: #0a3560;
+  color: var(--ink);
   border-radius: 999px;
   min-height: 48px;
   padding: 0.35rem 0.9rem;
 }
-.seg button.on, .chip.on, .mans button.on { background: var(--teal); color: var(--navy); font-weight: 700; border-color: var(--teal); }
+.seg button.on, .chip.on, .mans button.on, .lib button.on {
+  background: var(--teal); color: var(--navy); font-weight: 700; border-color: var(--teal);
+}
 .ab.primary, .ab.big { background: var(--teal); color: var(--navy); font-weight: 700; border-color: var(--teal); }
 .ab.ghost { background: transparent; }
 .ab.warn { background: transparent; border-color: var(--coral); color: var(--coral); }
@@ -335,8 +344,9 @@ details.pair summary { min-height: 44px; display: flex; align-items: center; cur
   .brand small { display: none; }
   .tabs { order: 3; width: 100%; flex-wrap: wrap; overflow: visible; }
   .tab { padding: 0.35rem 0.7rem; min-height: 44px; font-size: 0.95rem; }
-  .mans, .lib { flex-wrap: wrap; overflow: visible; }
-.mans button, .lib button { white-space: normal; text-align: center; }
+  .mans { flex-wrap: wrap; overflow: visible; }
+  .lib { flex-wrap: nowrap; overflow-x: auto; }
+  .mans button { white-space: normal; text-align: center; }
 .controls, #freeBox, #learnBox, #caseBox { min-width: 0; }
   .tools { margin-inline-start: auto; }
   .bodywrap { min-height: 360px; }
@@ -345,6 +355,28 @@ details.pair summary { min-height: 44px; display: flex; align-items: center; cur
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .patient { transform: none !important; }
+}
+.note-bar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .6rem; }
+.note { font-size: 1.05rem; line-height: 1.65; }
+.note-both { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.note-ar { font-size: 1.2rem; line-height: 1.85; }
+.note dl { margin: 0; }
+.note dt { font-weight: 700; color: var(--amber); margin-top: .55rem; }
+.note dd { margin: .15rem 0 0; }
+.note .ref { color: var(--mute); font-size: .85rem; }
+.teach { border-inline-start: 3px solid var(--teal); padding: .4rem .7rem; margin: .6rem 0; }
+@media (max-width: 800px) {
+  .note-both { grid-template-columns: 1fr; }
+  .note-ar { font-size: 1.25rem; }
+}
+@media print {
+  body.printing { background: #fff; color: #111; }
+  body.printing .top, body.printing .tabs, body.printing .tools, body.printing .bodycard,
+  body.printing .controls, body.printing .wave-card, body.printing footer, body.printing #splash,
+  body.printing .note-bar, body.printing .lib { display: none !important; }
+  body.printing #learnBox { display: block !important; background: #fff; color: #111; border: 0; }
+  body.printing .note, body.printing .note-ar { color: #111; }
+  body.printing .note dt { color: #333; }
 }
 @media (min-width: 1100px) {
   .layout {

@@ -1,4 +1,4 @@
-/* Auscultation simulator v6. Original synthesis. No network, no modules. */
+/* Auscultation simulator v7.1. Original synthesis. No network, no modules. */
 (function () {
   "use strict";
   function clips() { return window.AUSC_CLIPS || {}; }
@@ -7,13 +7,18 @@
   const I18N = {
     en: {
       brand: "Auscultation Simulator",
-      brandSub: "Heart and lung sounds · v6 · educational",
+      brandSub: "Heart and lung sounds · v7.1 · educational",
       loading: "Preparing the bedside…", close: "Close", keysH: "Keyboard",
       soundOn: "Sound on", soundOff: "Sound off", testSound: "Test sound",
       cantHear: "Can't hear?",
       cantHearBody: "Tap Test sound. Digital (Lub Dub) is the loud mode. Raise amplification, then volume. Headphones make the low sounds much clearer. On an iPhone, switch off silent mode. If an output device is unplugged, pick System output again.",
       stethMode: "Stethoscope", acoustic: "Acoustic", digital: "Digital (Lub Dub)",
       amp: "Amplification", presetWide: "Extended",
+      notesEn: "English", notesAr: "Arabic", notesBoth: "Both", printNotes: "Print notes",
+      whatH: "What it is", mechanismH: "Mechanism", flagsH: "Red flags", pearlH: "Clinical pearl", refH: "Reference",
+      handgrip: "Handgrip",
+      teachH: "Teaching note",
+      simUnless: "SIMULATED unless you switch to a real clip.",
       phoneTip: "Headphones make the low sounds clearer. Digital is amplified, like a Lub Dub electronic stethoscope. Double-tap the chest piece to turn it over.",
       artefacts: "Artefacts", pressure: "Pressure", cough: "Cough",
       clothes: "Over clothing", clinic: "Clinic noise", talking: "Patient talking", cry: "Crying child",
@@ -108,13 +113,18 @@
     },
     ar: {
       brand: "محاكي الإصغاء",
-      brandSub: "أصوات القلب والرئة · الإصدار 6 · تعليمي",
+      brandSub: "أصوات القلب والرئة · الإصدار 7.1 · تعليمي",
       loading: "تجهيز السرير…", close: "إغلاق", keysH: "لوحة المفاتيح",
       soundOn: "الصوت يعمل", soundOff: "الصوت متوقف", testSound: "اختبر الصوت",
       cantHear: "لا تسمع؟",
       cantHearBody: "اضغط اختبر الصوت. الوضع الرقمي (Lub Dub) هو الأعلى. ارفع التضخيم ثم الصوت. السماعات توضح الأصوات المنخفضة. على الآيفون ألغِ وضع الصامت.",
       stethMode: "السماعة", acoustic: "صوتي", digital: "رقمي (Lub Dub)",
-      amp: "التضخيم", presetWide: "Extended",
+      amp: "التضخيم", presetWide: "مدى واسع",
+      notesEn: "English", notesAr: "العربية", notesBoth: "معًا", printNotes: "طباعة الملاحظات",
+      whatH: "ما هو", mechanismH: "الآلية", flagsH: "علامات الخطر", pearlH: "لؤلؤة سريرية", refH: "المرجع",
+      handgrip: "قبضة اليد",
+      teachH: "ملاحظة تعليمية",
+      simUnless: "محاكاة، إلا إن اخترت التسجيل الحقيقي.",
       phoneTip: "السماعات توضح الأصوات المنخفضة. الوضع الرقمي مُضخَّم مثل سماعة Lub Dub الإلكترونية. المس قطعة الصدر مرتين لقلبها.",
       artefacts: "الشوائب", pressure: "الضغط", cough: "سعال",
       clothes: "فوق الملابس", clinic: "ضجيج العيادة", talking: "المريض يتكلم", cry: "طفل يبكي",
@@ -201,7 +211,7 @@
       yourDx: "تشخيصك",
       check: "هذه الحالة",
       timing: "التوقيت", location: "الموضع", radiation: "الانتشار", manoeuvres: "المناورات", causes: "الأسباب",
-      simLabel: "SIMULATED", realLabel: "MANIKIN · CC BY",
+      simLabel: "محاكاة", realLabel: "مانيكان · CC BY",
       listenClassic: "التشغيل عند الموضع المعتاد.",
       caseListLead: "مرضى خياليون. افحصهم ثم اختر التشخيص. ستظهر علة الصواب أو الخطأ.",
       notClinical: "ليس للاستخدام السريري.",
@@ -209,7 +219,7 @@
     }
   };
 
-  const MANS = ["rest", "inspire", "expire", "hold", "valsalva", "squat", "stand", "leftlat", "lean"];
+  const MANS = ["rest", "inspire", "expire", "hold", "valsalva", "squat", "stand", "handgrip", "leftlat", "lean"];
 
   const SITES = [
     { id: "aortic", view: "front", kind: "heart", side: "R", zone: "", x: 45, y: 33, label: "Ao", name: "Aortic" },
@@ -1287,7 +1297,7 @@
   }
 
   const state = {
-    lang: "en", mode: "examine", view: "front", latSide: "R", labels: true,
+    lang: "en", noteLang: "en", mode: "examine", view: "front", latSide: "R", labels: true,
     site: null, heart: "normal", lung: "vesicular",
     hr: 72, rr: 16, vol: 1, piece: "diaphragm", slow: false, man: "rest",
     source: "sim", headphones: false, playing: false,
@@ -1350,8 +1360,10 @@
     if (man === "valsalva" && (sound === "as" || sound === "mr" || sound === "ms" || sound === "ar" || sound === "flow")) mur *= 0.42;
     if (man === "stand" && (sound === "as" || sound === "mr" || sound === "flow")) mur *= 0.68;
     if (man === "squat" && (sound === "as" || sound === "mr" || sound === "ar")) mur *= 1.35;
+    if (man === "handgrip" && (sound === "mr" || sound === "ar" || sound === "vsd")) mur *= 1.45;
+    if (man === "handgrip" && (sound === "as" || sound === "flow" || sound === "ps" || sound === "mvp")) mur *= 0.55;
     if ((man === "valsalva" || man === "stand") && sound === "hcm") mur *= 1.75;
-    if (man === "squat" && sound === "hcm") mur *= 0.42;
+    if ((man === "squat" || man === "handgrip") && sound === "hcm") mur *= 0.42;
     if (man === "inspire" && (sound === "tr" || sound === "ps")) mur *= 1.5;
     if (man === "expire" && (sound === "tr" || sound === "ps")) mur *= 0.62;
     if (man === "expire" && sound === "ar") mur *= 1.3;
@@ -1436,7 +1448,7 @@
       let f = 0.62;
       if (p.man === "valsalva") f = 0.34;
       else if (p.man === "stand") f = 0.44;
-      else if (p.man === "squat") f = 0.8;
+      else if (p.man === "squat" || p.man === "handgrip") f = 0.8;
       const ct = sys * f;
       events.push({ t: ct, dur: 0.024 * slow, kind: "thump", amp: 0.75 * (p.site.id === "mitral" ? 1 : 0.45) * Math.max(0.35, m), freq: 250, mark: "C" });
       events.push({ t: ct + 0.02 * slow, dur: Math.max(0.04, sys - ct - 0.02), kind: "noise", amp: 0.45 * m, freq: 560, q: 1.15, shape: "cresc" });
@@ -2027,9 +2039,11 @@
     state.lang = l === "ar" ? "ar" : "en";
     document.documentElement.lang = state.lang === "ar" ? "ar" : "en";
     document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    if (!state.notePinned) state.noteLang = state.lang === "ar" ? "ar" : "en";
     $("bodywrap").setAttribute("dir", "ltr");
     $("btnLang").textContent = state.lang === "ar" ? "EN" : "ع";
     applyI18n();
+    renderLearn();
     renderCase();
     renderProgress();
     renderCredits();
@@ -2302,20 +2316,70 @@
   function highlightLib() {
     const id = activeSoundId();
     document.querySelectorAll("#library button").forEach(function (b) {
-      b.classList.toggle("on", b.dataset.sound === id);
+      const on = b.dataset.sound === id;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on && b.scrollIntoView) b.scrollIntoView({ inline: "center", block: "nearest" });
     });
+  }
+  function notesFor(id) {
+    const all = window.AUSC_NOTES && window.AUSC_NOTES.sounds;
+    return (all && all[id]) || null;
+  }
+  function ht(lang, key) {
+    const pack = I18N[lang] || I18N.en;
+    return pack[key] || I18N.en[key] || key;
+  }
+  function noteBlock(lang, s) {
+    const pack = notesFor(s.id);
+    const n = pack && pack[lang];
+    const cls = lang === "ar" ? "note-col note-ar" : "note-col note-en";
+    if (lang === "ar" && n) {
+      return "<div class='" + cls + "' dir='rtl'><h3>" + esc(s.name) + "</h3><dl>" +
+        "<dt>" + esc(ht("ar", "whatH")) + "</dt><dd>" + esc(n.what) + "</dd>" +
+        "<dt>" + esc(ht("ar", "mechanismH")) + "</dt><dd>" + esc(n.mechanism) + "</dd>" +
+        "<dt>" + esc(ht("ar", "timing")) + "</dt><dd>" + esc(n.timing) + "</dd>" +
+        "<dt>" + esc(ht("ar", "location")) + "</dt><dd>" + esc(n.site) + "</dd>" +
+        "<dt>" + esc(ht("ar", "diaphragm")) + " / " + esc(ht("ar", "bell")) + "</dt><dd>" + esc(n.piece) + "</dd>" +
+        "<dt>" + esc(ht("ar", "manoeuvres")) + "</dt><dd>" + esc(n.moves) + "</dd>" +
+        "<dt>" + esc(ht("ar", "causes")) + "</dt><dd>" + esc(n.causes) + "</dd>" +
+        "<dt>" + esc(ht("ar", "flagsH")) + "</dt><dd>" + esc(n.flags) + "</dd>" +
+        "<dt>" + esc(ht("ar", "pearlH")) + "</dt><dd>" + esc(n.pearl) + "</dd></dl>" +
+        (pack.ref ? "<p class='ref'>" + esc(ht("ar", "refH")) + ": " + esc(pack.ref) + "</p>" : "") +
+        "</div>";
+    }
+    const extra = pack && pack.en;
+    return "<div class='" + cls + "' dir='ltr'><h3>" + esc(s.name) + "</h3><dl>" +
+      "<dt>" + esc(ht("en", "timing")) + "</dt><dd>" + esc(s.timing) + "</dd>" +
+      "<dt>" + esc(ht("en", "location")) + "</dt><dd>" + esc(s.where) + "</dd>" +
+      "<dt>" + esc(ht("en", "radiation")) + "</dt><dd>" + esc(s.radiation) + "</dd>" +
+      "<dt>" + esc(ht("en", "manoeuvres")) + "</dt><dd>" + esc(s.manoeuvres) + "</dd>" +
+      "<dt>" + esc(ht("en", "causes")) + "</dt><dd>" + esc(s.causes) + "</dd>" +
+      (extra && extra.flags ? "<dt>" + esc(ht("en", "flagsH")) + "</dt><dd>" + esc(extra.flags) + "</dd>" : "") +
+      (extra && extra.pearl ? "<dt>" + esc(ht("en", "pearlH")) + "</dt><dd>" + esc(extra.pearl) + "</dd>" : "") +
+      "</dl>" +
+      (pack && pack.ref ? "<p class='ref'>" + esc(ht("en", "refH")) + ": " + esc(pack.ref) + "</p>" : "") +
+      "<p class='muted'>" + esc(ht("en", "simUnless")) + "</p></div>";
   }
   function renderLearn() {
     const s = soundById(activeSoundId());
     const box = $("learnNote");
+    if (!box) return;
     if (!s) { box.innerHTML = ""; return; }
-    box.innerHTML = "<h3>" + esc(s.name) + "</h3>" +
-      "<dl><dt>" + esc(t("timing")) + "</dt><dd>" + esc(s.timing) + "</dd>" +
-      "<dt>" + esc(t("location")) + "</dt><dd>" + esc(s.where) + "</dd>" +
-      "<dt>" + esc(t("radiation")) + "</dt><dd>" + esc(s.radiation) + "</dd>" +
-      "<dt>" + esc(t("manoeuvres")) + "</dt><dd>" + esc(s.manoeuvres) + "</dd>" +
-      "<dt>" + esc(t("causes")) + "</dt><dd>" + esc(s.causes) + "</dd></dl>" +
-      "<p class='muted'>" + esc(s.kind === "heart" || s.kind === "lung" ? "SIMULATED unless you switch to a real clip." : "") + "</p>";
+    const mode = state.noteLang || (state.lang === "ar" ? "ar" : "en");
+    const both = mode === "both";
+    box.className = "note" + (both ? " note-both" : "");
+    box.dir = mode === "ar" ? "rtl" : "ltr";
+    let html = "";
+    if (both && state.lang === "ar") html = noteBlock("ar", s) + noteBlock("en", s);
+    else {
+      if (mode !== "ar") html += noteBlock("en", s);
+      if (mode !== "en") html += noteBlock("ar", s);
+    }
+    box.innerHTML = html;
+    document.querySelectorAll("#noteLang button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.notes === mode);
+    });
   }
   function cueSound(id, autoplay) {
     const s = soundById(id);
@@ -2345,7 +2409,9 @@
       let html = "<h2>" + esc(t("tabCase")) + "</h2><p class='muted'>" + esc(t("caseListLead")) + "</p><div class='case-list'>";
       CASES.forEach(function (c) {
         const done = prog.cases[c.id];
-        html += "<button type='button' class='ab case-card' data-case='" + c.id + "'><b>" + esc(c.title) + "</b>" +
+        const nt = window.AUSC_NOTES && window.AUSC_NOTES.cases && window.AUSC_NOTES.cases[c.id];
+      const title = state.lang === "ar" && nt && nt.title ? nt.title : c.title;
+      html += "<button type='button' class='ab case-card' data-case='" + c.id + "'><b>" + esc(title) + "</b>" +
           (done ? " · " + (done.ok ? t("correctWord") : "—") : "") + "</button>";
       });
       html += "</div>";
@@ -2355,7 +2421,13 @@
     const c = currentCase();
     const plan = PLANS[c.id] || c;
     let html = "<button type='button' class='ab ghost' data-act='caselist'>" + esc(t("backCases")) + "</button>";
-    html += "<h2>" + esc(c.title) + "</h2><p>" + esc(c.vignette) + "</p>";
+    const nt = window.AUSC_NOTES && window.AUSC_NOTES.cases && window.AUSC_NOTES.cases[c.id];
+    const title = state.lang === "ar" && nt && nt.title ? nt.title : c.title;
+    const vignette = state.lang === "ar" && nt && nt.vignette ? nt.vignette : c.vignette;
+    html += "<h2>" + esc(title) + "</h2><p>" + esc(vignette) + "</p>";
+    if (nt && nt.teach && state.lang === "ar") {
+      html += "<aside class='teach' dir='rtl'><b>" + esc(t("teachH")) + "</b><p>" + esc(nt.teach) + "</p></aside>";
+    }
     if (c.hr) {
       html += "<div class='vitals'><span>" + esc(t("hr")) + " " + c.hr + "</span><span>" + esc(t("rr")) + " " + c.rr + "</span>";
       if (c.spo2) html += "<span>SpO2 " + esc(c.spo2) + "</span>";
@@ -2938,6 +3010,18 @@
       state.latSide = b.dataset.latside; buildBody(); updateNow();
     };
     $("btnLabels").onclick = function () { state.labels = !state.labels; buildBody(); syncSource(); };
+    if ($("noteLang")) $("noteLang").onclick = function (e) {
+      const b = e.target.closest("[data-notes]"); if (!b) return;
+      state.noteLang = b.dataset.notes;
+      state.notePinned = true;
+      renderLearn();
+    };
+    if ($("btnPrint")) $("btnPrint").onclick = function () {
+      document.body.classList.add("printing");
+      renderLearn();
+      window.print();
+      setTimeout(function () { document.body.classList.remove("printing"); }, 400);
+    };
     $("pieceSeg").onclick = function (e) {
       const b = e.target.closest("[data-piece]"); if (!b) return;
       setPiece(b.dataset.piece);
@@ -3057,9 +3141,11 @@
         const p = imgPoint({ clientX: ev.x, clientY: ev.y });
         const x = Math.max(4, Math.min(96, p.x));
         const y = Math.max(4, Math.min(96, p.y));
+        const travel = Math.hypot(x - drag.x0, y - drag.y0);
+        drag.moved = travel;
+        if (travel < 1.8) return;
         const piece = $("pieceWrap");
         if (piece) { piece.style.left = x + "%"; piece.style.top = y + "%"; }
-        if (drag) drag.moved = Math.hypot(x - drag.x0, y - drag.y0);
         const near = nearest(x, y, 100);
         const dist = near ? Math.hypot(near.x - x, near.y - y) : 99;
         const contact = Math.max(0, Math.min(1, 1 - dist / 12));
@@ -3082,10 +3168,10 @@
       const piece = $("pieceWrap");
       if (piece) piece.classList.remove("dragging");
       const nowTap = Date.now();
-      if (moved < 2.2 && nowTap - (flipPiece.last || 0) < 380) {
+      if (moved < 6 && nowTap - (flipPiece.last || 0) < 450) {
         flipPiece.last = 0;
         flipPiece();
-      } else if (moved < 2.2) flipPiece.last = nowTap;
+      } else if (moved < 6) flipPiece.last = nowTap;
       const p = imgPoint(e);
       const hit = nearest(p.x, p.y, 10);
       if (hit) { setSite(hit.id, true); engine.setTouch(1); }
@@ -3260,6 +3346,14 @@
     const hRest = heartGains("hcm", siteById("erb"), "rest", false).mur;
     const hVal = heartGains("hcm", siteById("erb"), "valsalva", false).mur;
     ok("HCM louder with Valsalva", hVal > hRest * 1.4);
+    const hGrip = heartGains("hcm", siteById("erb"), "handgrip", false).mur;
+    ok("HCM softer with handgrip", hGrip < hRest * 0.6);
+    const asR = heartGains("as", siteById("aortic"), "rest", false).mur;
+    ok("AS softer with handgrip", heartGains("as", siteById("aortic"), "handgrip", false).mur < asR);
+    const mrR = heartGains("mr", siteById("mitral"), "rest", false).mur;
+    ok("MR louder with handgrip", heartGains("mr", siteById("mitral"), "handgrip", false).mur > mrR);
+    const trR = heartGains("tr", siteById("tricuspid"), "rest", false).mur;
+    ok("TR louder on inspiration (Carvallo)", heartGains("tr", siteById("tricuspid"), "inspire", false).mur > trR);
     state.coughedAt = Date.now();
     const coughOn = lungAmp("coarse", siteById("ant_rl"), "rest", false);
     state.coughedAt = 0;
@@ -3374,7 +3468,7 @@
     if (loadClips.pending) return loadClips.pending;
     loadClips.pending = new Promise(function (resolve, reject) {
       const s = document.createElement("script");
-      s.src = "clips.js?v=6";
+      s.src = "clips.js?v=7.1";
       s.onload = function () { resolve(); };
       s.onerror = function () { reject(new Error("clips")); };
       document.body.appendChild(s);

@@ -1,4 +1,4 @@
-# Auscultation Simulator v6
+# Auscultation Simulator v7.1
 
 Offline heart and lung auscultation trainer for family medicine residents and medical students. Built for Dr. Zeyad Halawani (Saudi Board of Family Medicine, National Guard Hospital, Medina) and for use alongside [Lub Dub](https://lubdupksa.com) digital stethoscopes.
 
@@ -33,7 +33,7 @@ Use headphones or a Lub Dub stethoscope paired as a Bluetooth headset. On a comp
 
 Sounds tagged **SIMULATED** are synthesized in the browser. Where a licence-clear manikin recording exists, **Real clip** plays it. See `LICENSES.md` and the Credits screen.
 
-Heart rate, respiratory rate, bell or diaphragm, pressure, and slow-down (same pitch, longer cycle) apply to the simulation. A hard-pressed bell behaves like a diaphragm. Manoeuvres change what you hear: inspiration, expiration, breath-hold, Valsalva, squat, stand, left lateral, and leaning forward. An artefacts switch adds clothing rustle, a poor seal, clinic noise, talking, and a crying child. Chest-piece rub is a separate, quiet option and is off unless you turn it on. Cough quiets coarse crackles for a few seconds. The rose-gold diaphragm is scaled to the chest in the photograph (about 4.4 cm on a 33.5 cm chest). Turn it over to the bell (about 3 cm) with the Bell button or a double-tap. Digital (Lub Dub) is the loud default, with amplification from 1× to 24×. Acoustic is the quieter realistic mode. Headphones make the low sounds clearer.
+Heart rate, respiratory rate, bell or diaphragm, pressure, and slow-down (same pitch, longer cycle) apply to the simulation. A hard-pressed bell behaves like a diaphragm. Manoeuvres change what you hear: inspiration, expiration, breath-hold, Valsalva, squat, stand, left lateral, and leaning forward. An artefacts switch adds clothing rustle, a poor seal, clinic noise, talking, and a crying child. Chest-piece rub is a separate, quiet option and is off unless you turn it on. Cough quiets coarse crackles for a few seconds. The rose-gold diaphragm is scaled to the chest in the photograph (about 4.4 cm on a 33.5 cm chest). Turn it over to the bell (about 3 cm) with the Bell button or a double-tap. Digital (Lub Dub) is the loud default, with amplification from 1× to 24×. Acoustic is the quieter realistic mode. Headphones make the low sounds clearer. Learn can show the teaching note in English, Arabic, or both, and Handgrip is one of the manoeuvres. Real clip plays the CC BY manikin recordings where one exists.
 
 v2 also includes fixed splitting, tricuspid regurgitation, pulmonary stenosis, hypertrophic cardiomyopathy, a patent ductus, Still’s murmur, a pregnancy flow murmur, and atrial fibrillation. Cases add vitals and a next-step decision. Feedback names the guideline and does not quote it.
 
